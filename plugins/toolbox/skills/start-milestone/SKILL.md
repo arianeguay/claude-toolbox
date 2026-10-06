@@ -188,6 +188,14 @@ Progress with its proof still pending.
 An epic link adds one rule: move the epic itself to Done only after every child is Done
 (the ones skipped in Step 0 included). While one child is still In Review, the epic stays open.
 
+**Re-enumerate the milestone before calling it done.** Run Step 0's query again, all of it, by
+state: don't just re-read the issues you started with. One can be missing from the first
+listing, or be filed into the milestone while the batch runs (follow-ups you file yourself
+count too), and a re-read of the known set never sees it. Anything new goes in the summary:
+built, deferred with its reason, or yours to place. Observed 2026-10-06 on the GRA Phase 2.5
+milestone: GRA-3587 sat in Backlog in the milestone from before the run, was absent from the
+by-state listing, and turned up only in an end-of-run `updatedAt` query.
+
 Then run `toolbox:adhd-summary` **once for the milestone**, not once per issue. The verdict the user needs is about the batch: what
 merged, what still needs them, what got filed.
 
