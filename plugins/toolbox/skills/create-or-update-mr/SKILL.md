@@ -123,7 +123,7 @@ A reachable `localhost:3000` proves nothing: it's often another worktree's serve
      ```
      (`glab api --field file=@path` does NOT do a multipart upload — it JSON-encodes the value. Use `curl` with `--form` directly.)
      **`401 Unauthorized` on a token that works for every other call → retry with `Authorization: Bearer $TOKEN`.** Some projects reject `PRIVATE-TOKEN` on the uploads endpoint specifically; the same token succeeds as a Bearer. Try `PRIVATE-TOKEN` first, fall back to Bearer, and only then treat it as a real auth failure.
-   - **GitHub:** no simple REST equivalent for arbitrary image upload into a PR body — don't attempt it. Fall back to `📸 TODO: add before merging` and note in the report that screenshots need manual attachment.
+   - **GitHub:** `gh` has no attachment upload, and a `blob/...?raw=true` link into a private repo shows only on the website, never in GitHub's mobile apps. If the user's instructions name a command that publishes files to a public image host, run it and embed what it prints: GitHub proxies those images, apps included. Otherwise fall back to `📸 TODO: add before merging` and say in the report that screenshots need attaching by hand. Never file an issue asking the user to drag a file in.
 6. **Embed** the returned image URLs in the Screenshots section (see Step 4's narrative-walkthrough rule for ≥3 images — one short paragraph of *why this scenario is shown* before each image, referencing the specific behavior it demonstrates).
 7. **Clean up:** delete the local `.mr-screenshots/` directory once uploaded (images now live on the host, not the repo). Before deleting, run `git status --porcelain` — if the files were staged by anything else, `git restore --staged` them first so the delete doesn't get bundled into an unrelated commit. Never commit screenshot files to the branch.
 
@@ -152,7 +152,7 @@ playwright-cli $S close
 
 Without a filename, `video-start` writes `.playwright-cli/video-<timestamp>.webm` under the cwd, and every action also drops a snapshot `.yml` there: delete what the run created there along with `.mr-screenshots/`. A clip of this size is a few hundred KB.
 
-**Attach:** GitLab takes `.webm`/`.mp4` through the same uploads endpoint and `curl --form` call as the PNGs (step 5 above). Embed the returned `markdown` field as is: `![name](/uploads/<hash>/name.webm)` renders as an inline player. GitHub: `gh` can't upload attachments, so either link a clip already hosted somewhere or skip it and note in the report that it needs dragging into the PR by hand. Same cleanup rule as screenshots.
+**Attach:** GitLab takes `.webm`/`.mp4` through the same uploads endpoint and `curl --form` call as the PNGs (step 5 above). Embed the returned `markdown` field as is: `![name](/uploads/<hash>/name.webm)` renders as an inline player. GitHub plays only its own attachments inline, so on GitHub prefer a GIF of the clip as the embedded image, with the video linked under it: publish both through the user's image host command when there is one (it may make the GIF itself), otherwise note in the report that the clip needs dragging in by hand. Same cleanup rule as screenshots.
 
 ---
 
