@@ -147,6 +147,13 @@ An issue keeps its own PR when any of these hold:
 Two issues that edit the same paragraph of a file are one change filed twice: same PR,
 whatever the list above says.
 
+The same holds for two issues that regenerate the same build artifact (a 3D model, a
+bundle, a generated binary). Two versions of a binary cannot be merged, only rebuilt, so
+the second PR to merge has to run the whole build again. Put them in one PR. If the cap
+splits them across batches, cut the later issue's branch from the first PR's branch.
+Observed 2026-11-29: four clip issues all rebuilt the same five character models. Two
+shipped in one PR, and the other two were left to stack on it.
+
 A shared PR is built like this:
 
 - **Branch and worktree:** the tracker's branch name for the group's first issue, in Step 1 order.
