@@ -50,9 +50,11 @@ empty, say so and stop — do not go looking for adjacent work.
 **Cap the run: at most 15 estimate points and at most 10 issues.** Points bound the real
 cost (session context, wall clock, PRs to merge); the count bounds the PRs the user merges
 by hand and the summary they read, even when every issue is a 1. An issue with no estimate
-counts as 3. Over either cap, do not refuse: take the head of the Step 1 order up to the
-cap, and print the rest as **next batch**, with the exact invocation to run it
-(`/toolbox:start-batch <keys>`). Nothing outside the cap is claimed, moved or branched.
+counts as 3. The cap counts whole Step 2 groups: group the entire list first, then take
+groups in Step 1 order until the next one would cross a cap. A single group over the cap
+runs alone. Over either cap, do not refuse: print the rest as **next batch**, grouped the
+same way, with the exact invocation to run it (`/toolbox:start-batch <keys>`). Nothing
+outside the cap is claimed, moved or branched.
 
 For an epic, also report the children already Done or Canceled (count and keys) and skip
 them: they are neither work nor a blocker.
@@ -127,6 +129,21 @@ while HOM-1388 stacked on an open PR without trouble.
 pipeline and a merge, and costs the batch a rebase in Step 4. One issue stays one shippable
 change in the tracker; the PR is only how it reaches review.
 
+Group the whole list Step 0 enumerated, before its cap trims it, so the cap never cuts a
+group in half.
+
+**Drop duplicates before grouping.** Two issues that ask for the same end state, or one
+whose premise a sibling removed (the tooling it extends was deleted, a sibling's cases
+already cover it), are one piece of work. Name the pair and the overlap, and ask before
+closing the extra one as a duplicate: it is a tracker change the user signs off on.
+Observed 2026-12-01: in a 14-issue batch, one ticket asked to add real user input to an
+eval bench another ticket had since removed, while a sibling already listed twelve such
+inputs as its test cases.
+
+**An issue that spans several repos is one group with one PR per repo.** The PRs merge
+together, and the group runs before any issue in the batch that builds on what it changes:
+a rename lands before the screen that would otherwise ship on the old name.
+
 Issues share a PR when all of these hold:
 
 - same repo and same trunk;
@@ -165,7 +182,9 @@ A shared PR is built like this:
 - **Tracker:** every issue of the group moves to In Progress and to review together, each
   linked to the same PR.
 
-State the grouping once, per group, with the criterion that decided it. Do not re-litigate
+State the grouping once, as one table for the whole list: PR, repo, issues, points, the
+criterion that put them together, and what it waits on (a blocker's open PR, another
+group). Groups past the cap stay in the table, marked **next batch**. Do not re-litigate
 it later. Observed 2026-11-27: a batch of four 1-point UI fixes in one feature, one file
 each, went out as four PRs; the lead reviewer asked for them as one "tweaks" PR.
 
