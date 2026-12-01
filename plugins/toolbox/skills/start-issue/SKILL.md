@@ -88,6 +88,8 @@ The alternative, basing the PR on the parent branch, is a stacked PR, and it fai
 
 If a stacked base is chosen anyway — the base is huge, the reviewer asked for it — that is a decision, not a default, and it carries two obligations: retarget the child to the trunk the moment the base merges (`gh pr edit <n> --base <trunk>`), and Step 8 reports the base rather than staying quiet about it.
 
+**On GitLab, stack on the base branch.** A base MR set to delete its source branch on merge retargets the MRs that target that branch to its own target, by itself, so the dead end above cannot form. There, the child MR targets the base MR's source branch, its body says `Stacked on !<base>` instead of carrying the base's commits, and the base must have "delete source branch" set. After the base merges, read the child's target back (`glab mr view <n> -F json | jq -r .target_branch`) before merging it. GitHub has no such retarget: keep the trunk as the target there. Asked for on 2026-12-01, when two MRs opened against the trunk showed all of their base MR's files.
+
 **The worktree holds the files, not the session.** Do not move the session's cwd into it — no `EnterWorktree`, no `cd`. Sessions are keyed by cwd, so a session that entered a worktree is filed under that path: `claude --resume` from the main checkout will not list it, which after a crash is indistinguishable from a session that never existed, and removing the worktree strands it for good.
 
 So address the worktree explicitly for the rest of the flow — `git -C <path>`, `make -C <path>`, absolute paths for every read and write. Set `WT=$(pwd)/.worktrees/<branch>` once and use it. A bare `git` command now lands on the trunk, so confirm the worktree before the first edit, and never on `pwd`:
