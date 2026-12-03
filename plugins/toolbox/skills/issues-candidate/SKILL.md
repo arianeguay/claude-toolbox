@@ -101,6 +101,7 @@ Per candidate, work out and record:
 - **Personal data** — a repro that involves a real person, organization, mailbox or message is written with invented values (`Marie Exemple`, `2026-01-15T10:00Z`) or the anonymizer's tokens (`PERSON_3`), never the real ones. The agent that builds the issue copies its body into tests and commits, and on a public repo those outlive any squash. Measured 2026-11-03: two PRs on a public repo shipped a real sender name and a real team name taken from issue text (STU-2077).
 - **Relations** — encode ordering as `blockedBy`, never as prose in the body
 - **Labels / project / cycle** — per the repo's own conventions (check `CLAUDE.md`/`AGENTS.md` for required label groups; on some repos every issue needs an execution-environment label)
+- **Labels that hand the issue to an agent**: the user's global instructions (`~/.claude/CLAUDE.md` and the files it imports) can define workspace labels on top of the repo's: an execution host, a delegation, a label that lets an agent build the issue unattended. Read those rules and each such label's own description (`list_issue_labels`), and decide it per candidate: add it when every criterion holds, leave it off and name the failing criterion when one does not. Never leave it off by default: an issue delegated to an agent without it waits for a human that nobody told. Measured 2026-12-03: 72 open issues were delegated to an agent and 6 carried the label that lets it start them.
 
 Recommendation per candidate:
 - `📋 File` — real, out of scope here, worth a tracker row
