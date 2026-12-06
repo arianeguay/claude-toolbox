@@ -33,9 +33,24 @@ query($owner:String!,$repo:String!,$pr:Int!){
 ```
 Each `node.id` is the **thread id** (for reply + resolve). Take threads where `isResolved == false`. Map a REST comment to its thread via the shared `databaseId` in the thread's `comments`.
 
+## Review bodies (findings with no thread)
+A reviewer can put its findings in the body of a review rather than in inline comments; neither the threads nor the issue comments above contain that body. List the reviews still standing: each reviewer's latest decisive review when it requests changes, plus any commented review with a body on the current head.
+```bash
+HEAD=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
+gh api "repos/$OWNER/$REPO/pulls/$PR/reviews" --paginate | jq -s --arg head "$HEAD" '
+  add
+  | (map(select(.state == "APPROVED" or .state == "CHANGES_REQUESTED"))
+     | group_by(.user.login) | map(last | select(.state == "CHANGES_REQUESTED"))) as $blocking
+  | map(select(.state == "COMMENTED" and .commit_id == $head and (.body // "") != "")) as $notes
+  | ($blocking + $notes) | unique_by(.id) | .[]
+  | {id, user: .user.login, state, commit: .commit_id[0:7], body}'
+```
+`--paginate` prints one array per page, hence `jq -s add`. Skip CodeRabbit's and Bugbot's own review bodies here: they summarise their inline findings. Each numbered point of a remaining body is one finding, `(review body)` as its position. A review body has no thread: answer it with one general comment (`gh pr comment`) taking its points in order, and resolve nothing. Never dismiss the review itself: that is the reviewer's to withdraw, or a new review's to replace.
+
 ## Identify bots (by `author.login`)
 - **CodeRabbit** — `coderabbitai` / `coderabbitai[bot]`. Done when its summary comment exists (body contains `summarize by coderabbit.ai`).
 - **Cursor Bugbot** — `cursor[bot]`. In-progress = it posted a "reviewing" comment / pending check and no finished summary yet; done = its review comment/summary is posted (or its check run concluded). Poll the issue/review comments every 30s (max ~10).
+- **A repo's own reviewer bot**: any other `[bot]` login that leaves reviews. Some read only replies addressed to them; see SKILL.md Step 8D.
 
 ## Reply to a thread (keep open)
 ```bash

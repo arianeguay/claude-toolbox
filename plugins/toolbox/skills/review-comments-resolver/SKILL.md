@@ -39,13 +39,14 @@ The author patterns and the await signals differ per host *(see provider file)*.
 
 ## Step 3 — Collect all unresolved comments
 
-Collect three categories, **including both inline (has a file/line) and general (no position) comments** — humans often leave feedback as general comments; missing those is a critical gap.
+Collect four categories, **including both inline (has a file/line) and general (no position) comments** — humans often leave feedback as general comments; missing those is a critical gap.
 
 - **A. Human** — author is not a bot; unresolved threads, plus standalone general comments (no thread to resolve, so reply but never resolve).
 - **B. Bugbot** — Cursor bot author; inline; unresolved.
 - **C. CodeRabbit** — CodeRabbit author; inline; unresolved. Also read its **summary comment** (don't treat as a finding) to pull nitpicks lacking an inline note (mark `[nitpick]`).
+- **D. Review bodies** (GitHub): a review that requests changes, from a human or a bot, can carry every finding in its body and none inline. Neither threads nor general comments contain it, so a changes-requested review with no thread reads as all-clear unless the reviews are listed too *(see provider file)*. Each numbered point is a finding, position `(review body)`.
 
-Capture per finding: file + line (or `(general comment)`), body, author, and the **thread/discussion id** (needed to reply + resolve in Step 8). If nothing unresolved → DONE, report all-clear.
+Capture per finding: file + line (or `(general comment)` / `(review body)`), body, author, and the **thread/discussion id** (needed to reply + resolve in Step 8; a review body has none). If nothing unresolved → DONE, report all-clear.
 
 ---
 
@@ -139,7 +140,9 @@ The note is authored by whoever owns the host token — normally the human runni
 
 Do **not** substitute a bot identity for the footer unless the user explicitly asks. Posting as a separate bot account (a GitLab group/project access token, a GitHub App) moves authorship off the person who approved each call, which reads as "a bot decided this" and is less true. If the user does want that, it is a token swap, not a skill change: scope the alternate token to the reply/resolve calls only (`GITLAB_TOKEN=$BOT_TOKEN glab api …`) so PR/MR creation stays under their own identity, and keep the secret out of committed config — a keychain entry read at call time, never `settings.json` env.
 
-Report: `Resolved {N} thread(s) ({Y} Bugbot, {Z} human); handed {X} back to CodeRabbit to resolve.`
+**8D: answer a review body in one general comment.** It has no thread to reply in or resolve: post one PR comment that takes its points in the reviewer's order, each with its outcome (fixed in `<sha>`, deferred to `<ISSUE>`, or why it is dismissed), signed as in 8C. Some reviewer bots read only comments addressed to them and ignore every other one, so a plain answer is never seen and no new review follows. When the repo's `CLAUDE.md`/`AGENTS.md` names such a bot and the words it answers to, open the comment with them; when it names none and the bot's review gives no hint, say in the report that the bot may not read the answer.
+
+Report: `Resolved {N} thread(s) ({Y} Bugbot, {Z} human); answered {R} review bod(ies); handed {X} back to CodeRabbit to resolve.`
 
 ---
 
