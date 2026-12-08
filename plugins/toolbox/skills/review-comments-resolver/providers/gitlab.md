@@ -55,7 +55,7 @@ glab api "projects/:id/merge_requests/$IID/discussions/$DISCUSSION_ID" \
 ```bash
 glab api "projects/:id/merge_requests/$IID/notes" --method POST -f body="@coderabbitai resolve"
 ```
-Then, once CodeRabbit answers, resolve the discussion that now holds that note (find it by the note id in `…/discussions`, then use the resolve call above). It's your discussion, not a finding.
+To know it answered, poll that discussion until it holds a second note; don't wait for "any bot note since the request", which a `system: true` note from the same bot ("changed the description") satisfies minutes early (MR !2143, 2026-12-01). Then resolve the discussion that now holds that note (find it by the note id in `…/discussions`, then use the resolve call above). It's your discussion, not a finding.
 
 ## Auth / errors
 - Not authenticated → `glab auth login`.
