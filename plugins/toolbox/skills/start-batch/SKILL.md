@@ -312,3 +312,12 @@ all of them learned the hard way:
 - **A measurement that holds is a result.** Re-running something to check it was not
   contaminated and finding the same number is the finding, not a wasted run. Record both
   readings; do not overwrite the old one.
+- **A combined check branch fails closed.** Merging every sibling into one throwaway
+  branch to run a live check also previews the Step 4 conflicts, but the check must not
+  start until `grep -rl '^<<<<<<<'` on the tree prints nothing: conflict markers inside a
+  string literal still compile, so the app runs on whichever side the markers left first.
+  Resolve hunk by hunk, never `git checkout --theirs <file>`, which takes the whole file
+  and drops every other sibling's edit to it. Rebuild the branch from a script, so a
+  rewritten sibling is re-merged rather than conflicting with its own old commits.
+  Observed 2026-10-22 (gray-agentic-demo): twice a live check ran on a stale prompt, and
+  each time the agent switched a shared account back to the wrong team.
