@@ -4,7 +4,7 @@ model: haiku
 description: Draft or update a PR/MR title and description from the branch diff, then push and open it after validation. Triggers - "create an MR/PR", "open a merge request", "describe MR/PR", "write a PR description", "prepare the merge request", "update the MR", or before pushing a branch for review.
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # PR/MR Description
@@ -196,7 +196,7 @@ Always show the full title + description and wait for explicit approval (`yes` /
 
 ## Step 6 — Push
 
-**Draft state:** new PRs/MRs default to **Draft**. Existing ones keep their current state unless the user says otherwise — if flipping Draft↔Ready, ask first.
+**Draft state:** new PRs/MRs default to **Draft**. An update keeps the current state: lift Draft (`gh pr ready`, `glab mr update --ready`) only when the user asks for it in this turn, since it pings the reviewers. No step here lifts it on its own.
 
 **GitHub (`gh`):**
 ```bash
@@ -211,7 +211,6 @@ PR_NUM=$(gh pr view "$BRANCH" --json number -q .number)
 jq -n --arg t "$TITLE" --arg b "$DESCRIPTION" '{title:$t,body:$b}' \
   | gh api -X PATCH "repos/$REPO_NWO/pulls/$PR_NUM" --input - >/dev/null
 gh pr view "$BRANCH" --json title,body -q '[.title,.body]|@tsv'   # confirm the write landed
-gh pr ready "$BRANCH"   # or: gh pr ready --undo   (to set Draft)
 ```
 
 **GitLab (`glab`):**
@@ -219,7 +218,7 @@ gh pr ready "$BRANCH"   # or: gh pr ready --undo   (to set Draft)
 # create — Draft via the "Draft: " title prefix
 glab mr create --source-branch "$BRANCH" --target-branch "$TARGET" --title "Draft: $TITLE" --description "$DESCRIPTION" --no-editor
 # update — pass --draft OR --ready EXPLICITLY (omitting both flips a Draft MR to Ready when the title has no "Draft: " prefix); strip any "Draft: " prefix from $TITLE first
-glab mr update "$MR_IID" --title "$TITLE" --description "$DESCRIPTION" --draft   # or --ready
+glab mr update "$MR_IID" --title "$TITLE" --description "$DESCRIPTION" --draft   # --ready only if it is already Ready
 ```
 
 After pushing: show the URL; if the screenshots section still has the TODO placeholder, say **which Step 3.5 precondition failed** and remind to add them before requesting review.
