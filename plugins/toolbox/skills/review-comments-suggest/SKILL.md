@@ -2,6 +2,9 @@
 name: review-comments-suggest
 description: Use when posting inline comments or one-click code-suggestions on a PR/MR diff, or when inline comments land as general notes / "aren't tagged to the lines" instead of attaching to the diff. GitLab tooling included; see the GitHub equivalent section for `gh`. Pairs with `toolbox:review-comments-resolver` (that skill reads/resolves feedback, this one posts it).
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Posting inline PR/MR suggestions & notes

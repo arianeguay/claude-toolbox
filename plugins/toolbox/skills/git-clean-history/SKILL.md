@@ -1,6 +1,9 @@
 ---
 name: git-clean-history
 description: Rewrite Git history to make it clean, professional, and senior-level. Use when a user wants to squash messy commits, reorganize history, clean up commit messages, rebase interactively, or prepare a branch for PR/merge. Also use when history contains WIP commits, fixups, debug artifacts, or inconsistent messaging.
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Git History Rewrite Skill

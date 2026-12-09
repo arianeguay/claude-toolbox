@@ -2,6 +2,9 @@
 name: issues-candidate
 description: Use at the end of a task to surface follow-up work worth filing as tracker issues — deferrals, out-of-scope findings, TODOs added, test/doc gaps, adjacent bugs left alone. Presents a triage table, waits for approval, then files the approved ones with full metadata. Triggers - "issue candidates", "what should I file", "any follow-ups to track", "issues possible", or right after finishing a task/MR.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # Issues Candidate
@@ -141,7 +144,8 @@ Default if you say "go": file 📋 with full metadata, apply 🔧, drop 🗑️,
 
 Always print the **Not filing** section, even when empty — it shows the filter ran and lets the user override.
 
-**STOP — wait for explicit confirmation.** `AskUserQuestion`: **Go** · **File all** · **Let me pick** · **Skip all**.
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
+**Then end your turn on the table.** Print the whole table as your reply text and close with one line: `go · file all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any candidate into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing is filed until the user answers.
 
 ---
 

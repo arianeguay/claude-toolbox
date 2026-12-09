@@ -2,6 +2,9 @@
 name: start-batch
 description: Take several tracker issues from "link pasted" to "shipped" — a list of keys, a project, a milestone or an epic — capped per run; enumerates the open issues, orders them by what their verification costs, groups the ones that can share a PR, runs each group through start-issue, sequences the merges, and closes with one adhd-summary for the set. Use when the user passes more than one issue key, drops a milestone/project/epic link, or says "do every open task in this milestone", "clear this milestone", "fais tout le milestone", "fais ces issues". Do NOT use for a single issue (that's `start-issue`) or to plan a batch without building it.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Start batch

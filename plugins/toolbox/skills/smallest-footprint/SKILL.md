@@ -2,6 +2,9 @@
 name: smallest-footprint
 description: Audit a MR/PR diff and reduce its footprint — removing dead code, collapsing unnecessary abstractions, eliminating duplicates, and simplifying over-engineered patterns. Use when asked to "simplify the MR", "shrink the diff", "reduce footprint", "trim the PR", "clean up dead code in the MR", or when a branch has grown across many iterations and accumulated cruft. Always use this skill for footprint reduction tasks — do NOT freehand a simplification pass without it.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Smallest Footprint Skill

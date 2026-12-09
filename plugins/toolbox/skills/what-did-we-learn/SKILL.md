@@ -1,6 +1,9 @@
 ---
 name: what-did-we-learn
 description: Use at the end of a session, MR/PR, or feature to capture generalizable learnings worth persisting beyond the conversation. Trigger when the user says "what did we learn", "any learnings to capture", "should we memorize this", or naturally at the end of a meaty session. Distinct from estimate-calibration retrospectives, which score a shipped unit of work rather than capturing knowledge.
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # What Did We Learn
@@ -35,6 +38,7 @@ If the user just shipped a tracked task and you have a calibration retrospective
 - User is mid-task — wait until the work is done
 - Already run over this material, with nothing new landed since the last pass
 
+<!-- compense: 2026-09 (model not recorded) — refused a second capture pass on "same session" (2026-09) -->
 The bar is new material, not a fresh session. A long session that keeps producing after a
 capture has new material by definition, and the first pass could not have seen it. Observed
 2026-09-23: a session captured three memories, then ran three more hours and produced the
@@ -143,11 +147,8 @@ Default if you say "go": apply all of #1–#5, log #6 as a note for later.
 
 Always include the "Not worth saving" section even if empty — shows the filter ran, and gives the user a chance to override if they actually want one of those.
 
-Then call `AskUserQuestion`:
-- **Go** — apply all proposed
-- **Pick** — user gives comma-separated numbers
-- **Edit** — user wants to revise wording
-- **Skip** — capture nothing
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
+Then end your turn on the list, closing with one line: `go (apply all) · pick <numbers> · edit · skip`. Don't call `AskUserQuestion` here, and don't move the list into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user.
 
 **Wait for the user before writing anything.**
 

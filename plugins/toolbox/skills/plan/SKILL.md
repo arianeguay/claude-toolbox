@@ -2,6 +2,9 @@
 name: plan
 description: Produce an implementation plan anchored in the real code. Use just before writing code, when the user says "make me a plan", "plan for <TICKET>", "let's plan before coding", "before we start". Takes a ticket id, the decisions already in the conversation, or a raw description, and reads the code itself. Outputs an ordered list of changes with the files each one touches, persisted to `.plans/<TICKET>.md`. Do NOT use for deciding scope — this decides the HOW, not the WHAT.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Plan

@@ -2,6 +2,9 @@
 name: review-comments-resolver
 description: Use to resolve unaddressed review comments on a PR/MR — from human reviewers and bots (CodeRabbit, Cursor Bugbot). Triggers - "fix review comments", "resolve PR/MR feedback", "handle the bot review", "fix coderabbit/bugbot findings", or to process pending code review.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # Review Comments Resolver
@@ -95,7 +98,8 @@ Per finding: `{rec} — {icon + name (role)} {severity?} — {file:line | (gener
 
 Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, dismiss 🗑️, draft questions for ❓.`
 
-**STOP — wait for explicit confirmation.** `AskUserQuestion`: **Go** · **Fix all** · **Let me pick** · **Skip all**.
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
+**Then end your turn on the table.** Print the whole table as your reply text and close with one line: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
 
 ---
 

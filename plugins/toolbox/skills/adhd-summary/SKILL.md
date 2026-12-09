@@ -2,6 +2,9 @@
 name: adhd-summary
 description: Compress any conversation (research, decision, debug, brainstorm, planning, or a finished task with a PR) into a fixed skimmable list of what to retain, what was decided, what is open and what to do next; adds a merge/don't-merge verdict when a PR/MR exists. Use when the user says "/adhd-summary", "summarize this", "résume-moi ça", "what do I need to know", "can I merge this" — or at the end of a task when the user is running several sessions at once and will not read a long report. Produces a fixed block, never prose.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # ADHD Summary

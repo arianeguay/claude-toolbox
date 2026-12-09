@@ -1,6 +1,9 @@
 ---
 name: message-other-session
 description: Use when another concurrent Claude session needs to know something decided in this one before it redoes, undoes, or re-flags that work — a decision that contradicts a written spec, code that looks dead but is intentional, or a branch whose history moved under it. Triggers - /message-other-session, "dis-le à l'autre session", "tell the other session", "the mr-ship session needs to know", "préviens la session qui roule X".
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # message-other-session

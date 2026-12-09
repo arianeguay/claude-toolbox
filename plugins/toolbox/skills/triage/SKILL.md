@@ -1,7 +1,10 @@
 ---
 name: triage
-description: Use to work through a tracker's triage queue: reads every issue waiting in triage, runs a one-minute check on each, backfills missing metadata, and gives a keep / fix now / drop verdict per issue in one table; on approval it moves kept issues out of triage, fixes the small ones, and cancels the rest with a signed reason. Triggers - /triage, "on passe à travers le triage", "go through triage", "clear the triage queue", "trie le triage", a screenshot of the Linear Triage view.
+description: 'Use to work through a tracker''s triage queue: reads every issue waiting in triage, runs a one-minute check on each, backfills missing metadata, and gives a keep / fix now / drop verdict per issue in one table; on approval it moves kept issues out of triage, fixes the small ones, and cancels the rest with a signed reason. Triggers - /triage, "on passe à travers le triage", "go through triage", "clear the triage queue", "trie le triage", a screenshot of the Linear Triage view.'
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # triage

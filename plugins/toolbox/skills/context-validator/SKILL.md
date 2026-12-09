@@ -2,6 +2,9 @@
 name: context-validator
 description: Use before submitting a diff/PR/MR to validate what can't be automated — checks scope discipline and code paths automatically, then gives a short, specific, do-this-exactly action list for the human (never a vague checklist). Triggers - "context validation", "validate before review", "what do I need to test".
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # Context Validator
@@ -108,7 +111,8 @@ That's it — 2 things.
 
 ## Step 7 — Confirm
 
-`AskUserQuestion` with exactly two options: **"Done"** / **"Found an issue"**. No item-by-item interrogation. If an issue → help fix, re-run. If done → final report:
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
+End your turn on the action list, closing with one line: `done · found an issue`. Don't call `AskUserQuestion` here: the list has to stay on screen while the user works through it, and a dialog either hides it or swallows it. No item-by-item interrogation. If an issue → help fix, re-run. If done → final report:
 
 ```
 Context Validator — {branch}
