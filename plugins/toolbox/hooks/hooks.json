@@ -6,12 +6,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/enforce-worktree-path.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/enforce-worktree-path.sh",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/symlink-worktree-local-config.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/symlink-worktree-local-config.sh",
             "timeout": 5
           }
         ]
@@ -23,12 +23,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/enforce-worktree-path.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/enforce-worktree-path.sh",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/symlink-worktree-local-config.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/symlink-worktree-local-config.sh",
             "timeout": 5
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-skill-deletion.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/guard-skill-deletion.sh",
             "timeout": 5
           }
         ]
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/detect-issue-link.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/detect-issue-link.sh",
             "timeout": 5
           }
         ]

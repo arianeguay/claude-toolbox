@@ -194,10 +194,12 @@ Either way the change lands on the **next session** — plugins load at startup.
 - `guard-skill-deletion.sh` — PreToolUse(Bash), intended to block accidental skill deletion.
 - `symlink-worktree-local-config.sh` — SessionStart + PostToolUse(Bash). **Implemented.**
   See below.
-- `detect-issue-link.sh` — UserPromptSubmit. **Implemented.** A prompt that is *only* a
-  tracker issue reference (Linear/GitHub/GitLab URL or `ABC-123`) gets a line of context
-  saying that means running `start-issue` end to end. A reference inside a real instruction
-  is ignored — the gate is "the prompt is at most the reference plus a few words".
+- `detect-issue-link.sh` — UserPromptSubmit. **Implemented.** A prompt that is *only*
+  tracker issue references (Linear/GitHub/GitLab URL or `ABC-123`, narrowed to
+  `TICKET_PREFIX` when `PROFILE.md` sets it) gets a line of context: one reference means
+  running `start-issue` end to end, several mean `start-batch`. Every other word must be
+  one of a few fillers ("start this", "commence ça"), at most two, so "close ABC-12" or
+  "fix the UTF-8 bug" get nothing.
 
 > **`guard-skill-deletion.sh` is still a pass-through stub** — it installs cleanly and
 > guards nothing. Implement it, then bump the plugin version.
