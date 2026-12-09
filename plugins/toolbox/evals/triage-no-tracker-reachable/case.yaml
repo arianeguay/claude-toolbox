@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: triage-no-tracker-reachable
+context:
+  scaffold_script: fixture.sh

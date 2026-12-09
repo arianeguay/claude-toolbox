@@ -4,3 +4,4 @@ PROFILE.md
 .claude/worktrees/
 .agents/
 skills-lock.json
+plugins/toolbox/evals/results/
