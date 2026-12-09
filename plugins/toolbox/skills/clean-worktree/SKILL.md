@@ -39,10 +39,11 @@ git fetch --prune
 
 ### 2. Detect candidates
 
+Set `TRUNK` with the trunk block in `../start-issue/base.md`, then:
+
 ```bash
 MAIN=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
 CUR=$(git rev-parse --show-toplevel)
-TRUNK=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)
 
 # Worktrees whose branch upstream is now [gone] (merged), excluding main/current/gitbutler
 git worktree list --porcelain | awk '/^worktree /{wt=$2} /^branch /{br=$2; sub("refs/heads/","",br); print wt"\t"br}'

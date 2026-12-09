@@ -64,19 +64,15 @@ would have lost all of it.
 
 ## Step 1 — Survey the session
 
-Pull from these sources, in order:
+Pull from these sources, in order. Set `TRUNK`, then `BASE` (the PR/MR target, else the
+trunk), with the two blocks in `../start-issue/base.md`, then:
 
 ```bash
-# Detect the base branch (upstream tracking, else the remote's default, else main)
-BASE=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null \
-  || git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null \
-  || echo origin/main)
-
 # Recent commits on the active branch (best signal — reflects actual decisions)
-git log --oneline "$BASE"..HEAD 2>/dev/null | head -20
+git log --oneline "origin/$BASE..HEAD" | head -20
 
 # Files touched
-git diff "$BASE"...HEAD --name-only 2>/dev/null
+git diff "origin/$BASE...HEAD" --name-only
 
 # If on the base branch / no upstream, fall back to the conversation context
 ```

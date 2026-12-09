@@ -4,7 +4,7 @@ description: Compress any conversation (research, decision, debug, brainstorm, p
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # ADHD Summary
@@ -61,13 +61,12 @@ PR state, or compare content the way `start-issue/trunk.md` does.
 **Task mode**, in this order, stopping as soon as you have the verdict:
 
 1. **This conversation** — if the work happened here, it is the best source.
-2. **The branch** — if it didn't:
+2. **The branch** — if it didn't. Set `TRUNK`, then `BASE` (the PR/MR target, else
+   the trunk), with the two blocks in `../start-issue/base.md`, then:
 
 ```bash
-BASE=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null \
-  || git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
-git log --oneline "$BASE"..HEAD | head -20
-git diff "$BASE"...HEAD --stat
+git log --oneline "origin/$BASE..HEAD" | head -20
+git diff "origin/$BASE...HEAD" --stat
 ```
 
 3. **The PR/MR** — `gh pr view` / `glab mr view`, plus CI state.
