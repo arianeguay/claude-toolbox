@@ -3,7 +3,7 @@ name: git-clean-history
 description: Rewrite Git history to make it clean, professional, and senior-level. Use when a user wants to squash messy commits, reorganize history, clean up commit messages, rebase interactively, or prepare a branch for PR/merge. Also use when history contains WIP commits, fixups, debug artifacts, or inconsistent messaging.
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Git History Rewrite Skill
@@ -16,12 +16,11 @@ Rewrite messy Git history into a clean, professional, senior-developer-quality c
 
 1. **Never rewrite shared/pushed history** without explicit user confirmation
 2. **Always create a backup branch** before any rewrite operation
-3. **Show a dry-run plan** before executing anything
-4. **Confirm with user** before force-pushing
+3. **Confirm with user** before force-pushing
 
 ### Pre-flight Checklist
 
-Before any rewrite, run these checks:
+Run all six before Step 1, the backup included. If the branch to clean is checked out in another worktree (`git worktree list`), run every git command in this skill as `git -C <that worktree>`: the cwd's branch is not the one to clean.
 
 ```bash
 # 1. Ensure working tree is clean
@@ -105,6 +104,8 @@ Proposed rewrite:
   3. test(auth): add authentication test suite     ← reword m0n
      (drop q3r - debug noise only)
 ```
+
+Then end the turn on the plan. Step 3 runs only on the user's yes to this plan: the request to clean up history is not that yes, and no `git rebase` or `git reset` runs before it.
 
 ### Step 3: Execute the Rewrite
 
