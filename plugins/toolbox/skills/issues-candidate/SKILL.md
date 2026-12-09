@@ -33,14 +33,13 @@ Read `trackers/linear.md`, `trackers/github.md` or `trackers/gitlab.md` for the 
 
 ## Step 1 — Survey
 
-```bash
-BASE=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null \
-  || git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null \
-  || echo origin/main)
+Set `TRUNK`, then `BASE` (the PR/MR target, else the trunk), with the two blocks in
+`../start-issue/base.md`, then:
 
-git log --oneline "$BASE"..HEAD
-git diff "$BASE"...HEAD --stat
-git diff "$BASE"...HEAD          # read it; the diff is where half the candidates hide
+```bash
+git log --oneline "origin/$BASE..HEAD"
+git diff "origin/$BASE...HEAD" --stat
+git diff "origin/$BASE...HEAD"   # read it; the diff is where half the candidates hide
 ```
 
 Then re-read the conversation for anything deferred, cut, or noticed-but-not-fixed.

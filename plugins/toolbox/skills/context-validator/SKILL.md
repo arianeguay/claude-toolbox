@@ -19,12 +19,10 @@ This is the judgment-level pre-review pass. Pair it with `toolbox:mechanical-che
 
 ## Step 1 — Diff scope (provider-agnostic)
 
+Set `TRUNK`, then `BASE` (the PR/MR target, else the trunk), with the two blocks in
+`../start-issue/base.md`, then:
+
 ```bash
-BASE=$(gh pr view "$(git branch --show-current)" --json baseRefName -q .baseRefName 2>/dev/null) \
-  || BASE=$(glab mr view "$(git branch --show-current)" -F json 2>/dev/null | jq -r '.target_branch // empty') \
-  || true
-BASE=${BASE:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)}
-git fetch -q origin "$BASE" 2>/dev/null || true
 DIFF="origin/$BASE...HEAD"
 git diff "$DIFF" --name-only
 ```

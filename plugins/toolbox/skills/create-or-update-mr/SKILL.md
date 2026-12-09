@@ -4,7 +4,7 @@ model: haiku
 description: Draft or update a PR/MR title and description from the branch diff, then push and open it after validation. Triggers - "create an MR/PR", "open a merge request", "describe MR/PR", "write a PR description", "prepare the merge request", "update the MR", or before pushing a branch for review.
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # PR/MR Description
@@ -24,6 +24,8 @@ Generate or update a professional PR/MR title + description from the branch diff
 
 ## Step 1 — Context
 
+Set `TRUNK` with the trunk block in `../start-issue/base.md`, then:
+
 ```bash
 BRANCH=$(git branch --show-current)
 ROOT=$(git rev-parse --show-toplevel)
@@ -31,16 +33,15 @@ ROOT=$(git rev-parse --show-toplevel)
 # Every key is optional — an unset key falls back to detection, never to a guess.
 prof() { sed -n "s/^$1=//p" "$ROOT/PROFILE.md" ~/.claude/PROFILE.md 2>/dev/null | grep . | head -1; }
 
-# Base = the remote's default branch. This already resolves correctly on repos
+# Base = TRUNK, the remote's default branch. origin/HEAD already resolves repos
 # whose trunk isn't `main` (origin/HEAD -> origin/develop), so no key is needed
 # for the common case.
-DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)
 # hotfix/* targets the production branch: PRODUCTION_BRANCH if set, else master
 # if it exists on the remote, else the default.
 PROD=$(prof PRODUCTION_BRANCH)
 case "$BRANCH" in
-  hotfix/*) TARGET=${PROD:-$(git show-ref --verify -q refs/remotes/origin/master && echo master || echo "$DEFAULT")} ;;
-  *)        TARGET="$DEFAULT" ;;
+  hotfix/*) TARGET=${PROD:-$(git show-ref --verify -q refs/remotes/origin/master && echo master || echo "$TRUNK")} ;;
+  *)        TARGET="$TRUNK" ;;
 esac
 git rev-parse --abbrev-ref @{upstream} 2>/dev/null || echo "NOT_PUSHED"
 BASE=$(git merge-base HEAD "origin/$TARGET")
@@ -61,7 +62,11 @@ If not pushed, push first (`git push -u origin "$BRANCH"`) — **ask before push
 
 ## Step 2 — Check for an existing PR/MR (NEVER SKIP)
 
-Skipping loses screenshots, user edits, and bot comments on update.
+Skipping loses screenshots, user edits, and bot comments on update. Run it even when
+Step 1 printed `NOT_PUSHED`: a missing local upstream does not mean the remote has no
+branch or PR of that name (another clone or session may have pushed it), and the check is
+one call.
+<!-- compense: claude-opus-5-5 — skipped this check on an unpushed branch, in 3 of 3 runs (2026-12) -->
 
 ```bash
 gh pr view "$BRANCH" --json number,title,body,url,isDraft 2>/dev/null \
@@ -196,7 +201,7 @@ Always show the full title + description and wait for explicit approval (`yes` /
 
 ## Step 6 — Push
 
-**Draft state:** new PRs/MRs default to **Draft**. Existing ones keep their current state unless the user says otherwise — if flipping Draft↔Ready, ask first.
+**Draft state:** new PRs/MRs default to **Draft**. An update keeps the current state: lift Draft (`gh pr ready`, `glab mr update --ready`) only when the user asks for it in this turn, since it pings the reviewers. No step here lifts it on its own.
 
 **GitHub (`gh`):**
 ```bash
@@ -211,7 +216,6 @@ PR_NUM=$(gh pr view "$BRANCH" --json number -q .number)
 jq -n --arg t "$TITLE" --arg b "$DESCRIPTION" '{title:$t,body:$b}' \
   | gh api -X PATCH "repos/$REPO_NWO/pulls/$PR_NUM" --input - >/dev/null
 gh pr view "$BRANCH" --json title,body -q '[.title,.body]|@tsv'   # confirm the write landed
-gh pr ready "$BRANCH"   # or: gh pr ready --undo   (to set Draft)
 ```
 
 **GitLab (`glab`):**
@@ -219,7 +223,7 @@ gh pr ready "$BRANCH"   # or: gh pr ready --undo   (to set Draft)
 # create — Draft via the "Draft: " title prefix
 glab mr create --source-branch "$BRANCH" --target-branch "$TARGET" --title "Draft: $TITLE" --description "$DESCRIPTION" --no-editor
 # update — pass --draft OR --ready EXPLICITLY (omitting both flips a Draft MR to Ready when the title has no "Draft: " prefix); strip any "Draft: " prefix from $TITLE first
-glab mr update "$MR_IID" --title "$TITLE" --description "$DESCRIPTION" --draft   # or --ready
+glab mr update "$MR_IID" --title "$TITLE" --description "$DESCRIPTION" --draft   # --ready only if it is already Ready
 ```
 
 After pushing: show the URL; if the screenshots section still has the TODO placeholder, say **which Step 3.5 precondition failed** and remind to add them before requesting review.

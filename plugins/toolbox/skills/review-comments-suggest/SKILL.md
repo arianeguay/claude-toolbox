@@ -4,7 +4,7 @@ description: Use when posting inline comments or one-click code-suggestions on a
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Posting inline PR/MR suggestions & notes
@@ -19,12 +19,12 @@ Use `scripts/mr_comment.py` (stdlib only; token from `$GITLAB_ACCESS_TOKEN` or `
 
 - A comment attaches **only to a line present in the unified diff** — a changed line or its ±3 context. A line in a large **unchanged island** (a section that survived a rewrite verbatim) is *not in the diff* → no inline comment possible there. Fall back to a **note on the nearest changed line** pointing at the spot.
 - **Added** line → send `new_line` only. **Unchanged context** line → send `new_line` AND `old_line`.
-- **Code suggestion** = body contains a fence whose **first line reproduces the anchored line verbatim**, then the replacement/added lines. To *append* after a line: fence = anchor line + your new lines.
+- **Code suggestion** = the fence's content **replaces the anchored line** (`-0+0`: no line above it, none below). To *replace* the line, the fence holds only the new text. To *append* after it, the fence holds the anchor line verbatim, then your new lines; repeating the anchor in a replacement keeps the old line and adds the new one.
 
 ````
 ```suggestion:-0+0
-<exact text of the anchored line>
-<line(s) you are adding>
+<exact text of the anchored line>     <- append only; omit to replace
+<line(s) you are adding or replacing with>
 ```
 ````
 
@@ -34,11 +34,11 @@ Use `scripts/mr_comment.py` (stdlib only; token from `$GITLAB_ACCESS_TOKEN` or `
    ```
    scripts/mr_comment.py locate --project owner/repo --mr 1734 --path CLAUDE.md --match "SCSS modules"
    ```
-2. **Build the body** in a file. For a suggestion, pull the anchor line verbatim from git so you never mistype it:
+2. **Build the body** in a file. For an append suggestion, pull the anchor line verbatim from git so you never mistype it:
    ```
    git show <branch>:<path> | sed -n '147p'
    ```
-3. **Post** (added line shown; add `--old-line M` for a context line):
+3. **Show, then post.** Print each comment's `path:line` and its full body, and post only on the user's yes: the comment lands on someone's PR/MR under their name. Added line shown; add `--old-line M` for a context line:
    ```
    scripts/mr_comment.py post --project owner/repo --mr 1734 --path CLAUDE.md --new-line 147 --body-file note.md
    ```
@@ -55,7 +55,7 @@ Use `scripts/mr_comment.py` (stdlib only; token from `$GITLAB_ACCESS_TOKEN` or `
 ## Common mistakes
 
 - Trusting the POST's 201 — it returns 201 even when position is dropped. **Verify `position != null`** (the script does).
-- Retyping the anchor line in a suggestion — one stray char and the fence won't apply. Copy it from `git show`.
+- Retyping the anchor line in an append suggestion: one stray char and the fence won't apply. Copy it from `git show`.
 - Trying to suggestion-anchor an unchanged section — impossible; it's not in the diff.
 - Using `old_path`/`new_path` wrong on renames — for the common case they're identical.
 - **Sent `new_line` ≠ stored `new_line`.** On large/collapsed-diff files, the line you send can resolve to ±1 (raw-diff vs MR-diff numbering). Trust the **stored** `new_line` the script prints, and confirm your fence's first line is the file's content at *that* line. If it 400s, try ±1.

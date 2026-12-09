@@ -3,7 +3,7 @@ name: merge-parent
 description: Use when asked to merge the parent/base branch into the current branch, sync a feature branch with develop/main, or update a branch before review. Validates the active worktree and branch before touching anything, and runs an anti-drop check on every conflict resolution.
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # merge-parent
@@ -217,4 +217,4 @@ Commit: abc1234 "Merge remote-tracking branch 'origin/develop' into ..."
 | Clean conflict (independent additions) | Verify (Step 6), show the result, commit + push without asking |
 | add/add conflicts on files this branch inherited from a stacked parent that was squash-merged | Git has no shared base for them. Use the old parent's tip as base: `git merge-file -p ours.txt <parent-tip>.txt theirs.txt`, then run Step 6 as usual |
 | Clean merge, but the parent renamed identifiers our new lines use | Step 7: grep our added lines for the old names, fix them, run the tests. A clean stacked merge left a child MR on renamed fields on 2026-11-23 |
-| Push rejected (remote ahead) | `git -C "$WORKTREE" pull --rebase origin "$BRANCH"` then re-push |
+| Push rejected (remote ahead) | `git -C "$WORKTREE" pull --no-rebase origin "$BRANCH"` then re-push (a rebase would replay the parent's commits onto the branch and flatten the merge) |
