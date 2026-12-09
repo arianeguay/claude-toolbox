@@ -94,7 +94,9 @@ reason — never as a footnote.
 
 ## Step 3 — Emit the block (task mode)
 
-Fixed shape. Do not improvise a nicer one.
+Fixed shape. Do not improvise a nicer one. Nothing comes before the verdict line and no code
+fence goes around the block; the only line after it is the Step 5 next action.
+<!-- compense: claude-opus-5-5 — opened with a sentence above a fenced block (2026-12) -->
 
 ```
 <VERDICT>: <the one reason, under 10 words>
@@ -116,6 +118,12 @@ Skipped <n> things that don't need you.
 
 Rules for the block:
 
+- **The labels are literal.** The first line starts with the verdict exactly as written in
+  Step 2, capitals and colon included (`DON'T MERGE YET:`), and the headings stay
+  `NEEDS YOU (n)`, `FILE THESE (n)`, `CAPTURE:` and `Skipped`: no bold, no rewording, no
+  translation, whatever language the rest is in. The reader scans for those words; "No,
+  don't merge it yet" or "**Needs you**" hides them.
+  <!-- compense: claude-opus-5-5 — rewrote the verdict as a sentence and the headings as bold title case, in 2 of 3 runs (2026-12) -->
 - **Two lines of summary. Never three.** However big the task was.
 - **Max 3 items** under each heading. If there are more, the bar was too low — re-filter.
 - **One fact per line**, under ~90 characters. No sentence spans two lines.
@@ -160,8 +168,10 @@ What each section takes:
   listed when the reader might re-propose it.
 - **OPEN** (max 3): unanswered questions and blockers, each with who unblocks it.
 - **DO** (max 3): concrete actions, ordered. The first must be startable now.
-- Same rules as the task block: one fact per line under ~90 characters, drop empty
-  sections, no session-invented vocabulary, no mechanism, keep the skipped count.
+- Same rules as the task block: nothing before the topic line, no code fence around the
+  block, literal labels (`KEEP`, `DECIDED`, `OPEN`, `DO`), one fact per line under ~90
+  characters, drop empty sections, no session-invented vocabulary, no mechanism, keep the
+  skipped count.
 - No verdict line, no `FILE THESE`. Follow-ups go under `DO` or `OPEN`.
 
 ---
@@ -221,7 +231,10 @@ is empty. Task mode: the one the verdict implies:
   among squash, merge and rebase, read from `gh repo view --json
   squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`. A hardcoded `--squash` fails
   on a repo that allows merge commits only (family-timeline, 2026-10-25).
-- `DON'T MERGE YET` → the single command that closes the gap ("Run `make test` — 30s")
+- `DON'T MERGE YET` → the single command that closes the gap ("Run `make test` — 30s").
+  Name the exact command: read it from the repo (`package.json` scripts, a `Makefile`)
+  without running it, never "the repo's test command" or "`npm test` if that's the script".
+  <!-- compense: claude-opus-5-5 — ended on "the repo's test command" instead of a command (2026-12) -->
 - `YOUR CALL` → the one question, asked once, answerable in a word
 
 Never offer two. Never end with "let me know if you want more detail" — if detail matters,
