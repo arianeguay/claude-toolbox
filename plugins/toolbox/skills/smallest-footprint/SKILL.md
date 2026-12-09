@@ -45,7 +45,7 @@ gh pr view "$(git branch --show-current)" --json number,title,headRefName,baseRe
 
 **No MR/PR for the current branch, or the CLI is missing or unauthenticated:** the diff is local, so carry on. Use the remote default branch as `target_branch` (`git symbolic-ref --short refs/remotes/origin/HEAD`, minus `origin/`) and say so in the scope header: `No MR/PR found: diffing against origin/{target_branch}`.
 
-**Given a number:** its `source_branch` / `headRefName` must be the current branch. If not, STOP and name the branch to check out; never audit `HEAD` under another PR's number.
+**Given a number:** it must resolve, and its `source_branch` / `headRefName` must be the current branch. Not found, CLI missing or unauthenticated, or another branch → STOP and say which; never audit `HEAD` under a number you could not check. The local fallback above is only for runs with no number.
 
 ---
 
@@ -264,8 +264,9 @@ Committed as: refactor: reduce MR footprint — ...
 
 | Condition | Action |
 |-----------|--------|
-| No MR/PR found, or host CLI missing / unauthenticated | **CONTINUE** on the local diff against `origin/<default>`, and say so |
-| Number given for another branch | **STOP** — "#{n} is `{head}`, not the current branch. Check out `{head}` first." |
+| No number given, and no MR/PR found or host CLI missing / unauthenticated | **CONTINUE** on the local diff against `origin/<default>`, and say so |
+| Number given but it does not resolve (not found, CLI missing / unauthenticated) | **STOP**: "Could not look up #{n}: {reason}. Run `gh auth login` / `glab auth login`, or run without a number to audit the current branch." |
+| Number given for another branch | **STOP**: "#{n} is `{head}`, not the current branch. Check out `{head}` first." |
 | Empty diff | **STOP** — "No changes found between this branch and `{target_branch}`." |
 | Finding requires changing a file outside the diff | **SKIP** — Flag as out of scope, do not touch |
 | Verification fails after retry | **WARN** — Report failing checks, revert the offending simplification, let user decide |
