@@ -76,11 +76,10 @@ Survives the session.
 
 Show the plan and end the turn. A request for a plan is not a go to build: the build starts on the user's go, or on the caller's own confirmation (start-issue's complex path).
 
-Once it starts, the plan is the build guide: code each item top to bottom, commit per logical change, lint + type-check + tests along the way. Never commit on the trunk; check before the first commit:
+Once it starts, the plan is the build guide: code each item top to bottom, commit per logical change, lint + type-check + tests along the way. Never commit on the trunk; set `TRUNK` with the trunk block in `../start-issue/base.md`, then check before the first commit:
 
 ```bash
-TRUNK=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null); TRUNK=${TRUNK#origin/}
-[ "$(git branch --show-current)" = "${TRUNK:-main}" ] && echo "On the trunk: no commit"
+[ "$(git branch --show-current)" = "$TRUNK" ] && echo "On the trunk: no commit"
 ```
 
 On the trunk, stop and say so: the work goes on its own branch and worktree (`toolbox:use-git-worktree`).
