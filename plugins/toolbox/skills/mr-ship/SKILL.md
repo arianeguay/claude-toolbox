@@ -1,10 +1,10 @@
 ---
 name: mr-ship
-description: Use when ready to submit a PR/MR for review — runs the pre-review pipeline at one of three depths (full/medium/short). Full validates a complex new PR, medium a moderate one or a delta on an already-validated PR, short a trivial PR or the final gate before flipping draft to ready. Triggers - "ship it", "ready for review", "run the pre-review pipeline", "/mr-ship short".
+description: Use when ready to submit a PR/MR for review — runs the pre-review pipeline at one of three depths (full/medium/short). Full validates a complex new PR, medium a moderate one or a delta on an already-validated PR, short a trivial PR or the final gate before flipping draft to ready. Triggers - "ship it", "ready for review", "run the pre-review pipeline", "/mr-ship short". Not for only writing or updating a PR description (create-or-update-mr).
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Ship (pre-review pipeline)
@@ -22,11 +22,13 @@ Each step **invokes another toolbox skill** — this file is just the orchestrat
 
 Three depths. The axis is **how much human judgment the run involves** — which is also what makes the shallow modes fast.
 
-| Mode | What it covers | Human actions |
+| Mode | What it covers | Where it stops for you |
 |---|---|---|
-| **short** | Mechanical and objective only. Nothing that needs a judgment call. | **0** |
-| **medium** | short + diff hygiene (size, consistency, comments). Decisions about code, nothing to test off-screen. | **≤2** |
-| **full** | medium + judgment and human validation (scope, code paths, deep review). The only mode that sends you into the app. | **≤5** |
+| **short** | Mechanical and objective only. Nothing that needs a judgment call. | the resolver table (PR exists), the history choice, the description approval |
+| **medium** | short + diff hygiene (size, consistency, comments). Decisions about code, nothing to test off-screen. | short's stops + risky footprint, discussable uniformity and comment findings |
+| **full** | medium + deep review and human validation (code paths, scope). The only mode that sends you into the app. | medium's stops + the context-validation list |
+
+A failed type-check, lint or test stops every mode.
 
 ### Picking a mode
 
@@ -34,10 +36,10 @@ Explicit argument wins: `/mr-ship short`. With no argument, suggest one from wha
 
 | Situation | Suggest |
 |---|---|
-| No PR/MR yet + large diff or new abstractions | **full** |
-| No PR/MR yet + small diff, no new component | **medium** |
-| PR/MR exists + new surfaces since the last ship | **medium** |
-| PR/MR exists + only fixes/polish since the last ship | **short** |
+| No PR/MR yet + large diff (>10 files or >300 changed lines) or a new module/component | **full** |
+| No PR/MR yet + anything smaller | **medium** |
+| PR/MR exists + a new file, export or route since its last push | **medium** |
+| PR/MR exists + only edits inside existing functions since its last push | **short** |
 | PR/MR exists, in draft, flipping to ready | **short** |
 
 Print one line and proceed: `Mode: medium (MR exists, 3 files, no new surface) — override: /mr-ship full`.
@@ -51,21 +53,17 @@ Suggest, never gate. If the user named a mode, do not second-guess it.
 | 0 | Setup + behind-base guard | — | ✅ | ✅ | ✅ | **always** |
 | 1 | Resolve review feedback (iterations only) | `toolbox:review-comments-resolver` | ✅ | ✅ | ✅ | only if user dismisses |
 | 2 | Mechanical checks | `toolbox:mechanical-checks` | ✅ | ✅ | ✅ | never (accumulates) |
-| 3 | Type-check + lint | — | ✅ | ✅ | ✅ | on type errors |
-| 4 | Footprint reduction | `toolbox:smallest-footprint` | ⏭ | ✅ | ✅ | only on risky findings |
-| 5 | Uniformity check | `toolbox:uniformity-check` | ⏭ | ✅ | ✅ | only on discussable findings |
-| 6 | Comment audit | `toolbox:comment-audit` | ⏭ | ✅ | ✅ | only if user dismisses |
-| 7 | Context validation | `toolbox:context-validator` | ⏭ | ⏭ | ✅ | only if user reports an issue |
-| 8 | Deep code review | *(see Step 8)* | ⏭ | ⏭ | ✅ | never (accumulates) |
+| 3 | Type-check + lint + tests | — | ✅ | ✅ | ✅ | on any failure |
+| 4 | Footprint reduction | `toolbox:smallest-footprint` | ⏭ | ✅ | ✅ | waits on risky findings |
+| 5 | Uniformity check | `toolbox:uniformity-check` | ⏭ | ✅ | ✅ | waits for go/skip on discussable findings |
+| 6 | Comment audit | `toolbox:comment-audit` | ⏭ | ✅ | ✅ | waits on its table |
+| 7 | Deep code review | *(see Step 7)* | ⏭ | ⏭ | ✅ | never (accumulates) |
+| 8 | Context validation | `toolbox:context-validator` | ⏭ | ⏭ | ✅ | on missing tests, scope creep or a reported issue |
 | 9 | Clean history | `toolbox:git-clean-history` | ✅ | ✅ | ✅ | never (presents options) |
 | 10 | PR/MR description | `toolbox:create-or-update-mr` | ✅ | ✅ | ✅ | runs automatically |
 | 11 | Draft state report | — | ✅ | ✅ | ✅ | never |
 
-Three deliberate choices:
-
-- **Step 0 runs in every mode.** It is a correctness guard, not a validation — it is never optional.
-- **Step 1 runs in every mode**, including short. Flipping draft→ready with unresolved review comments is the exact accident short exists to prevent.
-- **Steps 7 and 8 are the only ones medium drops.** They are the two that cost the most *and* demand your attention. That is what makes medium fast.
+Step 1 runs in every mode: flipping draft to ready with unresolved review comments is the accident short exists to prevent. Context validation runs last among the checks, so the human tests the code that ships.
 
 ---
 
@@ -81,21 +79,15 @@ FILES=$(git diff "origin/$BASE...HEAD" --name-only | wc -l | tr -d ' ')
 ```
 Show: `Ship — {branch} → {BASE} ({FILES} files)`. Detect whether a PR/MR already exists (`gh pr view "$BRANCH"` / `glab mr view "$BRANCH"`) — this drives both Step 1 and the mode suggestion.
 
-### Step 0.1 — Behind-base guard (BLOCKS — never skip, any mode)
-Every pipeline step diffs with three-dot (`origin/$BASE...HEAD`), which compares against the **merge-base** and so is *blind* to commits that landed on the base after you forked. If the branch is behind base, a later `git reset --soft origin/$BASE` (or a naive squash) silently re-parents a stale tree onto the new base and turns already-merged work into phantom **deletions** — invisible to every three-dot check in this pipeline.
+### Step 0.1: Behind-base guard (blocks, never skipped)
+Every step diffs three-dot (`origin/$BASE...HEAD`), which is blind to commits that landed on the base after the fork. On a behind branch, a later `git reset --soft origin/$BASE` or a naive squash turns already-merged work into phantom deletions no three-dot check sees.
 
 ```bash
 BEHIND=$(git rev-list --count "HEAD..origin/$BASE")
 echo "Behind $BASE by: $BEHIND commit(s)"
 git merge-base --is-ancestor "origin/$BASE" HEAD && echo "up to date with base" || echo "BEHIND BASE"
 ```
-If `BEHIND` > 0 → **STOP the pipeline.** The branch must be rebased before shipping:
-```bash
-git rebase "origin/$BASE"   # replays commits, surfaces conflicts/drops — unlike reset --soft, which absorbs them
-```
-Then re-run mr-ship from Step 0. Do **not** proceed while behind — and do **not** use `git reset --soft origin/$BASE` to squash a behind branch. As a final belt-and-suspenders before any push, confirm the **two-dot** diff has no files you didn't touch (two-dot shows base-advance deletions that three-dot hides): `git diff "origin/$BASE" HEAD --stat`.
-
-Prevention upstream of this skill: cut worktrees/branches from the fetched remote ref (`git fetch origin && git worktree add --no-track -b x ../wt origin/$BASE`), not from a possibly-stale local branch.
+If `BEHIND` > 0 → **STOP the pipeline** and report it. Offer `git rebase "origin/$BASE"` (it surfaces conflicts and drops, where `reset --soft` absorbs them), run it only on the user's yes, then re-run mr-ship from Step 0. If the branch was already pushed, the rebase needs a force-push: that takes a second yes, and uses `--force-with-lease`. Never `git reset --soft origin/$BASE` a behind branch. Before any push, the **two-dot** `git diff "origin/$BASE" HEAD --stat` must list no file you did not touch.
 
 ---
 
@@ -103,18 +95,18 @@ Prevention upstream of this skill: cut worktrees/branches from the fetched remot
 If a PR/MR already exists, invoke `toolbox:review-comments-resolver` first — no point re-shipping with feedback pending, and fixing it may invalidate later steps. If no PR/MR yet → `⏭ Skipped — first ship`.
 
 ## Step 2 — Mechanical checks — *all modes*
-Invoke `toolbox:mechanical-checks`. Auto-fix the auto-fixables (commit), accumulate the rest. Never blocks.
+Invoke `toolbox:mechanical-checks`; under mr-ship it applies and commits the auto-fixables itself. Accumulate the rest. Never blocks.
 
-## Step 3 — Type-check + lint — *all modes*
-Run the repo's check commands. Read them from `PROFILE.md` (`LINT_CMD`, `TYPECHECK_CMD`) if present; otherwise detect from the manifest (`package.json` scripts, `Makefile`, `pyproject.toml`, `composer.json`). If neither yields a command → `⏭ Skipped — no check command found`; do not invent one.
+## Step 3 — Type-check + lint + tests — *all modes*
+Run the repo's check commands. Read them from `PROFILE.md` (`LINT_CMD`, `TYPECHECK_CMD`, `TEST_CMD`) if present; otherwise detect from the manifest (`package.json` scripts, `Makefile`, `pyproject.toml`, `composer.json`). A command neither yields → `⏭ Skipped — no <kind> command found`; do not invent one.
 
 - Lint/format autofix produces changes → commit as `chore: fix lint/format`
-- Type-check fails → show errors, **stop the pipeline**, ask the user to fix
+- Type-check or tests fail → show the errors, **stop the pipeline**, ask the user to fix
 
-> The only step that blocks on its own findings. Cheap, objective, and a reviewer will hit it anyway.
+Re-run these commands after any later step that commits (4 to 7), before Step 8.
 
 ## Step 4 — Footprint reduction — *medium, full*
-Invoke `toolbox:smallest-footprint`. Runs *before* validation — clean the diff, then validate the lean version. Safe findings applied silently; risky findings presented (go/skip/pick).
+Invoke `toolbox:smallest-footprint`. Runs *before* validation: clean the diff, then validate the lean version. Under mr-ship it applies `[safe]` findings itself and presents the rest; with no PR yet it diffs against the remote default branch.
 
 ## Step 5 — Uniformity check — *medium, full*
 Invoke `toolbox:uniformity-check`. Auto-applicable alignments applied silently; discussable ones presented with the canonical reference (go/skip/discuss).
@@ -122,20 +114,19 @@ Invoke `toolbox:uniformity-check`. Auto-applicable alignments applied silently; 
 ## Step 6 — Comment audit — *medium, full*
 Invoke `toolbox:comment-audit` — audits *all* comments in changed files (incl. pre-existing ones now stale relative to the diff), not just newly-written ones. Applies approved cut/fix/add.
 
-## Step 7 — Context validation — *full only*
-Invoke `toolbox:context-validator`. Scope discipline + code-path analysis automatically, then a ≤5-item human action list. Wait for "Done"/"Found an issue". Blocks if an issue is reported.
+## Step 7 — Deep code review — *full only*
+Run **the first** deep-review capability the environment has, and only that one:
+1. a code-review skill or command (e.g. `/code-review`);
+2. one review agent (`code-reviewer`, or a project auditor);
+3. CodeRabbit CLI.
 
-## Step 8 — Deep code review — *full only*
-Run whatever deep-review capability the environment has — in priority order:
-- a code-review skill/command (e.g. `/code-review`, `/security-review`), or review agents (`code-reviewer`, `silent-failure-hunter`, `pr-test-analyzer`, a project auditor), if installed;
-- CodeRabbit CLI, if available.
+Accumulate findings, propose auto-fixes. None available → `⏭ Skipped — no deep-review tool available`. Never blocks.
 
-Accumulate findings (confidence ≥ 80%), propose auto-fixes. If none of these exist → `⏭ Skipped — no deep-review tool available`. Never blocks.
+## Step 8 — Context validation — *full only*
+Invoke `toolbox:context-validator` on the final code. Scope discipline + code-path analysis automatically, then a ≤5-item human action list. Wait for "Done"/"Found an issue". Blocks on missing tests, confirmed scope creep or a reported issue.
 
 ## Step 9 — Clean history — *all modes*
-Invoke `toolbox:git-clean-history`. Flags WIP/fixup/debug commits and non-conventional messages. Presents squash/rebase/leave options; never auto-squashes.
-
-> Its rewrite scope is `merge-base(HEAD, origin/$BASE)..HEAD` — the whole branch, not `@{upstream}..HEAD`. A scope limited to unpushed commits makes the audit look clean on a branch that isn't.
+Invoke `toolbox:git-clean-history` on the whole branch (`merge-base(HEAD, origin/$BASE)..HEAD`, not `@{upstream}..HEAD`). It presents squash/rebase/leave options; never auto-squashes.
 
 ## Step 10 — PR/MR description — *all modes*
 Invoke `toolbox:create-or-update-mr`. Generates/updates the title + description from the final diff and pushes after preview.
@@ -159,7 +150,7 @@ glab mr view "$BRANCH" -F json | jq -r '[(.title|startswith("Draft:")), .web_url
 it cannot confirm a merge landed — but `BASE` from Step 0 is already the fact that decides
 whether one can. If `BASE` is not the remote default branch, add a line: merging this PR
 puts the work on `{BASE}`, not on the trunk, and it must be retargeted (`gh pr edit <n>
---base <trunk>`) once its base merges. The reasoning and the recovery are in
+--base <trunk>` / `glab mr update <n> --target-branch <trunk>`) once its base merges. The reasoning and the recovery are in
 `../start-issue/trunk.md`; do not restate them here.
 
 Only strip the draft prefix / pass `--ready` if the user asks for it **in the same turn** ("and flip it ready"). Otherwise leave it alone.
@@ -176,20 +167,6 @@ Use `❌ BLOCKED` if any step blocked. No decorative boxes, no empty sections.
 
 ---
 
-## Why this order
-1. **Feedback first** — resolve open review before re-validating; later steps may flag code that's about to change.
-2. **Mechanical** — fix the noise so later steps don't re-flag it.
-3. **Type-check + lint** — fail fast on objective breakage before spending effort on judgment passes.
-4. **Footprint** — cut cruft before validating; validate the lean version (no point uniformizing dead code).
-5. **Uniformity** — align what remains with existing patterns.
-6. **Comment audit** — once code is settled, audit all comments (pre-existing ones may now be stale).
-7. **Context** — scope + code paths on the clean, aligned diff.
-8. **Deep review** — heavy analysis on the final code state.
-9. **History** — commits are stable once code + comments are validated.
-10. **Description** — generated from the final diff, not an intermediate state.
-
----
-
 ## Error handling
 | Situation | Action |
 |-----------|--------|
@@ -197,6 +174,6 @@ Use `❌ BLOCKED` if any step blocked. No decorative boxes, no empty sections.
 | A step's skill not installed | Note `⏭ Skipped — skill not installed`, continue |
 | No lint/type-check command found | Note `⏭ Skipped`, continue — never invent one |
 | User dismisses a skill mid-flow | Stop pipeline, return to user |
-| Step 7 issue reported | Help fix, re-run step 7 |
+| Step 8 issue reported | Help fix, re-run Step 3 checks, then Step 8 |
 | CLI unavailable | Fall back to the remote default branch for `BASE` |
 | User asks to flip draft explicitly | Only then strip the draft state |

@@ -4,7 +4,7 @@ description: Use before submitting a diff/PR/MR to catch mechanical violations a
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Mechanical Checks
@@ -103,6 +103,8 @@ N issue(s) — fix before review
 ```
 
 Then offer to auto-fix the auto-fixable ones (the stack file marks which: import rewrites, missing locale keys, `print`/`console.log` removal, TODO format, wildcard imports).
+
+**Invoked by `toolbox:mr-ship`:** apply the auto-fixable ones without asking, commit them as `chore: mechanical fixes` (only the files you edited), and report the rest. A hardcoded secret is never auto-fixed: report it and tell the user to rotate it.
 
 ---
 
