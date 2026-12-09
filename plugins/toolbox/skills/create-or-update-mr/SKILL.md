@@ -62,7 +62,11 @@ If not pushed, push first (`git push -u origin "$BRANCH"`) — **ask before push
 
 ## Step 2 — Check for an existing PR/MR (NEVER SKIP)
 
-Skipping loses screenshots, user edits, and bot comments on update.
+Skipping loses screenshots, user edits, and bot comments on update. Run it even when
+Step 1 printed `NOT_PUSHED`: a missing local upstream does not mean the remote has no
+branch or PR of that name (another clone or session may have pushed it), and the check is
+one call.
+<!-- compense: claude-opus-5-5 — skipped this check on an unpushed branch, in 3 of 3 runs (2026-12) -->
 
 ```bash
 gh pr view "$BRANCH" --json number,title,body,url,isDraft 2>/dev/null \
