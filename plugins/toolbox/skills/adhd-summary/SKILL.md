@@ -94,8 +94,9 @@ reason — never as a footnote.
 
 ## Step 3 — Emit the block (task mode)
 
-Fixed shape. Do not improvise a nicer one. The block is the whole reply: no sentence before
-the verdict line, no code fence around it.
+Fixed shape. Do not improvise a nicer one. Nothing comes before the verdict line and no code
+fence goes around the block; the only line after it is the Step 5 next action.
+<!-- compense: claude-opus-5-5 — opened with a sentence above a fenced block (2026-12) -->
 
 ```
 <VERDICT>: <the one reason, under 10 words>
@@ -167,9 +168,10 @@ What each section takes:
   listed when the reader might re-propose it.
 - **OPEN** (max 3): unanswered questions and blockers, each with who unblocks it.
 - **DO** (max 3): concrete actions, ordered. The first must be startable now.
-- Same rules as the task block: literal labels (`KEEP`, `DECIDED`, `OPEN`, `DO`), one fact
-  per line under ~90 characters, drop empty sections, no session-invented vocabulary, no
-  mechanism, keep the skipped count.
+- Same rules as the task block: nothing before the topic line, no code fence around the
+  block, literal labels (`KEEP`, `DECIDED`, `OPEN`, `DO`), one fact per line under ~90
+  characters, drop empty sections, no session-invented vocabulary, no mechanism, keep the
+  skipped count.
 - No verdict line, no `FILE THESE`. Follow-ups go under `DO` or `OPEN`.
 
 ---
@@ -232,6 +234,7 @@ is empty. Task mode: the one the verdict implies:
 - `DON'T MERGE YET` → the single command that closes the gap ("Run `make test` — 30s").
   Name the exact command: read it from the repo (`package.json` scripts, a `Makefile`)
   without running it, never "the repo's test command" or "`npm test` if that's the script".
+  <!-- compense: claude-opus-5-5 — ended on "the repo's test command" instead of a command (2026-12) -->
 - `YOUR CALL` → the one question, asked once, answerable in a word
 
 Never offer two. Never end with "let me know if you want more detail" — if detail matters,
