@@ -82,11 +82,11 @@ skips the step and says so. None of them guess, and none of them read credential
 
 `mr-ship` runs at three depths. The axis is how much human judgment the run involves:
 
-| Mode | Covers | Human actions |
+| Mode | Covers | Stops for you |
 |---|---|---|
-| **short** | Mechanical and objective only | 0 |
-| **medium** | + diff hygiene (footprint, uniformity, comments) | ≤2 |
-| **full** | + scope validation and deep review | ≤5 |
+| **short** | Mechanical and objective only | review table (PR exists), history choice, description approval |
+| **medium** | + diff hygiene (footprint, uniformity, comments) | + risky or discussable findings |
+| **full** | + deep review and scope validation | + the context-validation list |
 
 `/mr-ship short` picks a mode explicitly. With no argument it suggests one from the diff
 size and whether a PR/MR already exists, prints the reason, and lets you override.

@@ -31,6 +31,12 @@ More than one match → ask which; the session has no cwd to answer it for you.
 
 Pick the tracker adapter from `trackers/<TRACKER>.md` (`TRACKER` in `PROFILE.md`, else inferred from the URL host). No adapter for the host → stop and say so; don't half-run the flow.
 
+**Group input.** `start-batch` may hand over a group: several keys in order, one branch
+name, one PR title and one Resolves line per key. Then Step 1 reads every key, Step 2 cuts
+one worktree on the given branch, Steps 3 and 7 move every key, Step 5 commits one issue at
+a time with its key as the commit prefix, Step 6 uses the given title (no key) and every
+Resolves line, and Step 8 prints its seven lines once per key, sharing the branch and PR.
+
 ## Step 1 — Read the issue
 
 Read the full issue: title, description, labels, state, estimate, priority, relations, **and its comments** — decisions often live only there. Follow `blockedBy` links far enough to know whether this issue is startable at all.

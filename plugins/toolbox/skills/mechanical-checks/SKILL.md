@@ -42,7 +42,7 @@ Map changed files to stacks; run the checks from **every** matching `stacks/*.md
 | `*.py` | `stacks/python.md` |
 | `*.php` | `stacks/php.md` |
 
-Print a header before running:
+Print this header verbatim, as your first output and before any check runs. Keep the three lines and their labels as written; every stack this step did not match goes on `Skipped:` with its reason:
 ```
 Mechanical checks — {branch} → {BASE}
 Active: {checks that will run, given the diff}
@@ -101,6 +101,8 @@ N issue(s) — fix before review
 ```
 
 Then offer to auto-fix the auto-fixable ones (the stack file marks which: import rewrites, missing locale keys, `print`/`console.log` removal, TODO format, wildcard imports).
+
+**Invoked by `toolbox:mr-ship`:** apply the auto-fixable ones without asking, commit them as `chore: mechanical fixes` (only the files you edited), and report the rest. A hardcoded secret is never auto-fixed: report it and tell the user to rotate it.
 
 ---
 

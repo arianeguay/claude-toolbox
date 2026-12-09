@@ -4,7 +4,7 @@ description: Audit a MR/PR diff and reduce its footprint — removing dead code,
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Smallest Footprint Skill
@@ -43,7 +43,9 @@ gh pr view "$(git branch --show-current)" --json number,title,headRefName,baseRe
 # by number: gh pr view 1537 --json number,title,headRefName,baseRefName
 ```
 
-**If no MR/PR is found for the current branch, STOP.** Ask the user to provide the number explicitly (e.g. `/smallest-footprint 1537`).
+**No MR/PR for the current branch, or the CLI is missing or unauthenticated:** the diff is local, so carry on. Use the trunk as `target_branch` (the trunk block in `../start-issue/base.md`) and say so in the scope header: `No MR/PR found: diffing against origin/{target_branch}`.
+
+**Given a number:** it must resolve, and its `source_branch` / `headRefName` must be the current branch. Not found, CLI missing or unauthenticated, or another branch → STOP and say which; never audit `HEAD` under a number you could not check. The local fallback above is only for runs with no number.
 
 ---
 
@@ -180,6 +182,8 @@ Default if you say "go": apply all ✅, discuss all 💬, skip all 🗑️.
 
 **CRITICAL: STOP HERE. Do NOT proceed to Step 6 without explicit user confirmation.**
 
+**Invoked by `toolbox:mr-ship`:** apply the `✅ Simplify` items marked `[safe]` without asking, then present only the rest and stop as below. With nothing left to present, go straight to Step 7.
+
 Present the table, then WAIT. Ask how to proceed:
 
 - **"Go"** — apply all `✅ Simplify` items as recommended; discuss `💬` items inline before touching them
@@ -210,11 +214,11 @@ For `💬 Discuss` items: briefly explain the tradeoff and ask for a yes/no befo
 
 ## Step 7: Verify
 
-Run the project's own checks (the same ones CI runs). Detect the toolchain rather than assuming:
+Run the project's own checks (the same ones CI runs): `LINT_CMD`, `TYPECHECK_CMD` and `TEST_CMD` from `PROFILE.md` when set, else detect the toolchain. A script the project does not have is a skip, not a failure:
 
 ```bash
 if [ -f package.json ]; then
-  npm run check && npm run type-check          # JS/TS — lint/format + types
+  npm run --if-present lint && npm run --if-present type-check   # JS/TS — lint/format + types
 elif [ -f pyproject.toml ] || [ -f setup.py ] || [ -f manage.py ]; then
   ruff check . && mypy .                        # Python — substitute flake8 / pyright if configured
 elif [ -f Cargo.toml ]; then
@@ -239,7 +243,7 @@ If verification fails: identify which simplification introduced the regression, 
 Group all applied simplifications into a single atomic commit:
 
 ```bash
-git add -A
+git add -- {files edited in Step 6}
 git commit -m "refactor: reduce MR footprint — remove dead code and simplify types
 
 - {one line per applied finding}
@@ -260,8 +264,9 @@ Committed as: refactor: reduce MR footprint — ...
 
 | Condition | Action |
 |-----------|--------|
-| No MR/PR found for current branch | **STOP** — "No MR/PR found for branch `{branch}`. Provide the number: `/smallest-footprint <NUMBER>`" |
-| Host CLI not authenticated | **STOP** — "Run `glab auth login` / `gh auth login` first." |
+| No number given, and no MR/PR found or host CLI missing / unauthenticated | **CONTINUE** on the local diff against `origin/<default>`, and say so |
+| Number given but it does not resolve (not found, CLI missing / unauthenticated) | **STOP**: "Could not look up #{n}: {reason}. Run `gh auth login` / `glab auth login`, or run without a number to audit the current branch." |
+| Number given for another branch | **STOP**: "#{n} is `{head}`, not the current branch. Check out `{head}` first." |
 | Empty diff | **STOP** — "No changes found between this branch and `{target_branch}`." |
 | Finding requires changing a file outside the diff | **SKIP** — Flag as out of scope, do not touch |
 | Verification fails after retry | **WARN** — Report failing checks, revert the offending simplification, let user decide |
