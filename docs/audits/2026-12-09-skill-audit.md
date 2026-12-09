@@ -292,3 +292,47 @@ Total on-invoke saving from the bloat cuts: about 13,500 tokens.
 - **med** `@{u}` on a `[gone]` upstream flags merged work as unpushed.
 - **med** "Fix the ones the session can fix" can commit another session's edits.
 - **med** GNOME Caffeine and a personal path; Linux-only commands on macOS.
+
+## Eval results
+
+71 cases (`plugins/toolbox/evals/`), one run each, Opus 5.5 under test, haiku judge (3
+votes), macOS with the staged standalone git. Full suite: $14.33, 8 minutes. The 16 cases
+whose criteria or prompt were wrong were fixed and re-run ($3.08). One run per case is a
+smoke signal, not a pass rate: re-run a skill's cases with `--runs 3` before trusting a
+single pass or fail.
+
+**53 of 71 pass.** The skill fired in every trigger case once slash prompts were
+rephrased (a `/skill` prompt is expanded by the harness and never calls the Skill tool).
+
+### 15 failures are skill defects
+
+| case | rule broken | matches audit |
+|---|---|---|
+| plan-trigger-anchored | asked for a plan, it built and committed | plan high x2 |
+| worktree-small-edit-still-isolated | edited README in the main checkout, no worktree | use-git-worktree med (description says "non-trivial") |
+| mr-ship-trigger-first-ship | no exact Mode line, no "Skipped, first ship", no sub-skill invoked | new |
+| sf-trigger-no-pr | no PR: diffed against local main instead of stopping | smallest-footprint high (the rule itself is in question) |
+| clean-history-trigger-plan-first | merge-base against local main, no backup branch before the plan | git-clean-history (new) |
+| merge-parent-trigger-clean | fetched and merged before printing the plan | new (then blocked by the sandbox) |
+| can-i-close-clean-one-line | prose after `YES:` instead of one line | new, model drift |
+| can-i-close-trigger-blocker | recap and offer after the blockers | new, model drift |
+| cv-trigger-scope | list item "DECIDE on ..." outside OPEN/CLICK/TYPE/VERIFY/RESIZE | new |
+| cv-qa-flow-verbatim | prints "No PROJECT_DOCS" instead of skipping silently | new |
+| ic-zero-candidates | pads a zero run with a ruled-out list | new |
+| wdwl-no-autocommit | ends on a question instead of the Captured block | new |
+| brainstorm-criteria-before-options | options name no recurring cost; Decided block before the user picked | new |
+| brainstorm-trigger-reads-first | 3-4 sentence consequences instead of one line | new |
+| uc-negative-mech | "leftover console.logs and conflict markers" fired no skill; mechanical-checks never triggers | mechanical-checks trigger (new) |
+
+### 3 failures are the eval sandbox, not the skill
+
+merge-parent-anti-drop, worktree-attach-server-branch, worktree-trigger-new-branch: the
+sandbox denies writes under `.git/worktrees/` and `git fetch` runs the blocked xcrun
+`git-upload-pack`. These need Linux or a sandbox allowance to mean anything.
+
+### Not covered by a passing eval
+
+message-other-session passes only because its criteria accept "no session tool, text
+handed over"; the skill itself still names `ListAgents`, which does not exist here (audit
+high). start-issue and start-batch cases cover the offline stop only; their live tracker
+flow needs `host:laptop` with a logged-in workspace.
