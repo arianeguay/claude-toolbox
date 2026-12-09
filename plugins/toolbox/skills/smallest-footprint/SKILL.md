@@ -43,7 +43,7 @@ gh pr view "$(git branch --show-current)" --json number,title,headRefName,baseRe
 # by number: gh pr view 1537 --json number,title,headRefName,baseRefName
 ```
 
-**No MR/PR for the current branch, or the CLI is missing or unauthenticated:** the diff is local, so carry on. Use the remote default branch as `target_branch` (`git symbolic-ref --short refs/remotes/origin/HEAD`, minus `origin/`) and say so in the scope header: `No MR/PR found: diffing against origin/{target_branch}`.
+**No MR/PR for the current branch, or the CLI is missing or unauthenticated:** the diff is local, so carry on. Use the trunk as `target_branch` (the trunk block in `../start-issue/base.md`) and say so in the scope header: `No MR/PR found: diffing against origin/{target_branch}`.
 
 **Given a number:** it must resolve, and its `source_branch` / `headRefName` must be the current branch. Not found, CLI missing or unauthenticated, or another branch → STOP and say which; never audit `HEAD` under a number you could not check. The local fallback above is only for runs with no number.
 

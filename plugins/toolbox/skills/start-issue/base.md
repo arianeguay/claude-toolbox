@@ -1,7 +1,7 @@
 # Which branch is the base?
 
 Shared by every skill that needs the trunk or a diff base: `start-issue` (via `trunk.md`),
-`create-or-update-mr`, `mr-ship`, `mechanical-checks`, `uniformity-check`,
+`create-or-update-mr`, `mr-ship`, `smallest-footprint`, `mechanical-checks`, `uniformity-check`,
 `comment-audit`, `context-validator`, `clean-worktree`, `adhd-summary`,
 `what-did-we-learn` and `issues-candidate`. One definition, because each copy of the
 one-liner carried the same bug.
