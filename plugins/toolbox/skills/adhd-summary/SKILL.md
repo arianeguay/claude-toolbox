@@ -116,6 +116,12 @@ Skipped <n> things that don't need you.
 
 Rules for the block:
 
+- **The labels are literal.** The first line starts with the verdict exactly as written in
+  Step 2, capitals and colon included (`DON'T MERGE YET:`), and the headings stay
+  `NEEDS YOU (n)`, `FILE THESE (n)`, `CAPTURE:` and `Skipped`: no bold, no rewording, no
+  translation, whatever language the rest is in. The reader scans for those words; "No,
+  don't merge it yet" or "**Needs you**" hides them.
+  <!-- compense: claude-opus-5-5 — rewrote the verdict as a sentence and the headings as bold title case, in 2 of 3 runs (2026-12) -->
 - **Two lines of summary. Never three.** However big the task was.
 - **Max 3 items** under each heading. If there are more, the bar was too low — re-filter.
 - **One fact per line**, under ~90 characters. No sentence spans two lines.
@@ -160,8 +166,9 @@ What each section takes:
   listed when the reader might re-propose it.
 - **OPEN** (max 3): unanswered questions and blockers, each with who unblocks it.
 - **DO** (max 3): concrete actions, ordered. The first must be startable now.
-- Same rules as the task block: one fact per line under ~90 characters, drop empty
-  sections, no session-invented vocabulary, no mechanism, keep the skipped count.
+- Same rules as the task block: literal labels (`KEEP`, `DECIDED`, `OPEN`, `DO`), one fact
+  per line under ~90 characters, drop empty sections, no session-invented vocabulary, no
+  mechanism, keep the skipped count.
 - No verdict line, no `FILE THESE`. Follow-ups go under `DO` or `OPEN`.
 
 ---
