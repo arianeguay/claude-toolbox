@@ -4,7 +4,7 @@ description: Produce an implementation plan anchored in the real code. Use just 
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Plan
@@ -72,8 +72,16 @@ No ticket id → use a short slug: `.plans/<slug>.md`.
 
 Survives the session.
 
-## Step 4 — Move to the build
+## Step 4 — Stop on the plan
 
-The plan is the build guide. Show the user the plan, then execute it top to bottom: code each item, commit per logical change, lint + type-check + tests along the way — autonomously, without asking permission.
+Show the plan and end the turn. A request for a plan is not a go to build: the build starts on the user's go, or on the caller's own confirmation (start-issue's complex path).
+
+Once it starts, the plan is the build guide: code each item top to bottom, commit per logical change, lint + type-check + tests along the way. Never commit on the trunk; set `TRUNK` with the trunk block in `../start-issue/base.md`, then check before the first commit:
+
+```bash
+[ "$(git branch --show-current)" = "$TRUNK" ] && echo "On the trunk: no commit"
+```
+
+On the trunk, stop and say so: the work goes on its own branch and worktree (`toolbox:use-git-worktree`).
 
 If an item turns out to be wrong mid-build (the code doesn't match the plan), fix the plan alongside the code — don't let `.plans/<TICKET>.md` drift from reality.

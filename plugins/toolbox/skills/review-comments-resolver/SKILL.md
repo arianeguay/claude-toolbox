@@ -96,10 +96,10 @@ Found {N} unresolved comment(s) on #{id} "{title}":
 ```
 Per finding: `{rec} — {icon + name (role)} {severity?} — {file:line | (general comment)}` / comment summary / `→` honest take.
 
-Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, dismiss 🗑️, draft questions for ❓.`
+Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft replies for 🗑️ and 📋, draft questions for ❓.`
 
 <!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
-**Then end your turn on the table.** Print the whole table as your reply text and close with one line: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
+**Then end your turn on the table.** Print the whole table as your reply text and close with this exact line, as plain text with no backticks or bold: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
 
 ---
 
@@ -111,12 +111,16 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, dismiss �
 
 ---
 
-## Step 7 — Verify
+## Step 7 — Verify, commit, push
 Run the repo's own checks on touched files (detect: `npm run check`/`type-check`/test, `ruff`/`mypy`/`pytest`, etc.). If a fix breaks a check: correct, re-run once; if still failing, report and let the user decide. **Never commit broken code.**
+
+Then commit the fixes (one commit per logical fix) and push to the PR/MR's branch, after reading its live state: merged or closed means stop and report. Step 8 resolves a fixed thread only once the push landed (local `HEAD` equals the remote branch head).
 
 ---
 
 ## Step 8 — Reply + resolve processed threads
+
+**Show the replies before posting them.** Print every reply this step would post (8A rationales, the 8D answer), each under its thread or review, footer included, and end the turn. Post them on the user's yes, with any edits they make. "go" in Step 5 covers the fixes, the push and resolving `✅` threads, never these replies; a `🗑️` or `📋` thread is resolved only after its reply is posted.
 
 **8A — comment FIRST on every `🗑️ Dismiss` and `📋 Tracker` thread**, before resolving — reviewers deserve the rationale; silent resolution is disrespectful and unauditable.
 - Dismiss (already fixed) — "Already fixed — {what changed}."
@@ -128,10 +132,9 @@ Run the repo's own checks on touched files (detect: `npm run check`/`type-check`
 
 **CodeRabbit threads are the exception: never resolve them by hand.** CodeRabbit approves the PR/MR once its own findings are resolved, and repos that require that approval gate on CodeRabbit resolving them itself; a hand-resolved thread gets reopened by the gate (seen on GitLab: "only CodeRabbit may resolve its own findings"). Don't `@coderabbitai` inside the thread either: CodeRabbit resolves, *then* posts its answer in the same thread, and on GitLab any new note reopens a resolved discussion, so it undoes itself. Instead:
 1. Post the 8A rationale in each dismissed/deferred CodeRabbit thread **without** mentioning `@coderabbitai` (a mention makes it answer in-thread).
-2. Push every fix, so it re-checks against the pushed head.
-3. Once every CodeRabbit finding is handled, post **one general PR/MR comment** (not a thread reply): `@coderabbitai resolve`. It resolves all its threads and answers in that general comment, so nothing lands back in a thread.
-4. On GitLab, CodeRabbit's "Action performed" reply turns that general comment into a thread of its own, which is open. It's your thread, not a CodeRabbit finding, so resolve it by hand (the gate leaves it alone).
-5. Wait for its answer before concluding anything: on GitLab it took 11 minutes (MR !2114, 2026-11-20). Allow ~15 min, never post a second request (it answers each one), and report the threads as pending rather than ignored. Once it answers, poll the threads for ~1 min to confirm none reopened.
+2. Once every CodeRabbit finding is handled, post **one general PR/MR comment** (not a thread reply): `@coderabbitai resolve`. It resolves all its threads and answers in that general comment, so nothing lands back in a thread.
+3. On GitLab, CodeRabbit's "Action performed" reply turns that general comment into a thread of its own, which is open. It's your thread, not a CodeRabbit finding, so resolve it by hand (the gate leaves it alone).
+4. Wait for its answer before concluding anything: on GitLab it took 11 minutes (MR !2114, 2026-11-20). Allow ~15 min, never post a second request (it answers each one), and report the threads as pending rather than ignored. Once it answers, poll the threads for ~1 min to confirm none reopened.
 
 **8C — sign every posted reply.** Append this footer, verbatim, as the last line of each thread reply (8A dismissals, 8B tracker notes, and 6C clarify questions alike):
 
@@ -140,7 +143,7 @@ Run the repo's own checks on touched files (detect: `npm run check`/`type-check`
 <sub>🤖 Triaged with <code>/review-comments-resolver</code></sub>
 ```
 
-The note is authored by whoever owns the host token — normally the human running this skill, since they approved the triage in Step 5. That authorship is correct and worth keeping: the *decision* is theirs. The footer supplies the other half a reviewer needs — that the prose was machine-drafted — so nobody has to guess whether a dismissal was considered or auto-generated. Don't drop it to save a line, and don't reword it per reply; a fixed string is what makes it skimmable and greppable across an MR.
+The note is authored by whoever owns the host token — normally the human running this skill, since they approved each reply's text before it posted. That authorship is correct and worth keeping: the *decision* is theirs. The footer supplies the other half a reviewer needs — that the prose was machine-drafted — so nobody has to guess whether a dismissal was considered or auto-generated. Don't drop it to save a line, and don't reword it per reply; a fixed string is what makes it skimmable and greppable across an MR.
 
 Do **not** substitute a bot identity for the footer unless the user explicitly asks. Posting as a separate bot account (a GitLab group/project access token, a GitHub App) moves authorship off the person who approved each call, which reads as "a bot decided this" and is less true. If the user does want that, it is a token swap, not a skill change: scope the alternate token to the reply/resolve calls only (`GITLAB_TOKEN=$BOT_TOKEN glab api …`) so PR/MR creation stays under their own identity, and keep the secret out of committed config — a keychain entry read at call time, never `settings.json` env.
 
