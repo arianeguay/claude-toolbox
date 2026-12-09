@@ -94,7 +94,8 @@ reason — never as a footnote.
 
 ## Step 3 — Emit the block (task mode)
 
-Fixed shape. Do not improvise a nicer one.
+Fixed shape. Do not improvise a nicer one. The block is the whole reply: no sentence before
+the verdict line, no code fence around it.
 
 ```
 <VERDICT>: <the one reason, under 10 words>
@@ -228,7 +229,9 @@ is empty. Task mode: the one the verdict implies:
   among squash, merge and rebase, read from `gh repo view --json
   squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`. A hardcoded `--squash` fails
   on a repo that allows merge commits only (family-timeline, 2026-10-25).
-- `DON'T MERGE YET` → the single command that closes the gap ("Run `make test` — 30s")
+- `DON'T MERGE YET` → the single command that closes the gap ("Run `make test` — 30s").
+  Name the exact command: read it from the repo (`package.json` scripts, a `Makefile`)
+  without running it, never "the repo's test command" or "`npm test` if that's the script".
 - `YOUR CALL` → the one question, asked once, answerable in a word
 
 Never offer two. Never end with "let me know if you want more detail" — if detail matters,
