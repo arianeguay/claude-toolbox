@@ -4,7 +4,7 @@ description: Take several tracker issues from "link pasted" to "shipped" — a l
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "pending"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Start batch
@@ -232,10 +232,6 @@ on the host for months. Merged last, it would have checked nothing in the batch 
 with.
 
 This reorders Step 1's output on purpose, and it is the one reason to. Say so when you do it.
-
-**Print the plan, act per PR on a yes.** Print the merge order and, under each PR, the commands
-this step would run for it (rebase, force-push, merge, reset, worktree and branch delete), then
-stop. Run a PR's commands only after the user's yes for that PR; a yes never carries to the next.
 
 For each PR after the first, in order:
 
