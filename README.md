@@ -139,6 +139,24 @@ machine stays true whatever the model, so it gets none. When a new model ships,
 `grep -rn "compense:" plugins/` lists what to re-test and maybe delete; use the date
 instead of a model id when the model wasn't recorded.
 
+## Evals
+
+`plugins/toolbox/evals/` holds about three cases per skill, run with `claude plugin eval`:
+a `trigger` case (a realistic prompt that must fire the skill), a `behavior` case (one hard
+rule the skill states, often on a git fixture built by `fixture.sh`) and, where a sibling
+skill could steal the prompt, a `negative` case. Each case scores whether the skill fired
+plus an LLM judge on the rule's criteria.
+
+```bash
+claude plugin eval plugins/toolbox --runs 1 --ablation none --scaffold --allow-tools Bash --trust-plugin --tag can-i-close
+```
+
+`--scaffold` runs the case's own `fixture.sh`; `--tag <skill>` limits the run to one skill.
+A run costs roughly $0.20 to $0.60 per case, so run one skill after editing it, not the
+whole suite. The eval sandbox must be able to run `git`: on macOS the `/usr/bin/git`
+shim (xcrun, Command Line Tools) is blocked, so install a standalone git first. The
+findings that seeded these cases are in `docs/audits/`.
+
 ## Develop locally (live edit)
 
 To iterate on a skill or hook without publishing, load the repo directly — this bypasses
