@@ -41,15 +41,10 @@ When 1 and 3 conflict, 1 wins. Always.
 
 ## Step 1 — Detect the diff scope
 
-Provider-agnostic. Find the base branch, then the changed files:
+Provider-agnostic. Set `TRUNK`, then `BASE` (the PR/MR target, else the trunk), with the two blocks in
+`../start-issue/base.md`, then:
 
 ```bash
-# Base branch: PR/MR target if available, else upstream, else the remote default
-BASE=$(gh pr view "$(git branch --show-current)" --json baseRefName -q .baseRefName 2>/dev/null) \
-  || BASE=$(glab mr view "$(git branch --show-current)" -F json 2>/dev/null | jq -r '.target_branch // empty') \
-  || true
-BASE=${BASE:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)}
-git fetch -q origin "$BASE" 2>/dev/null || true
 FILES=$(git diff "origin/$BASE...HEAD" --name-only)
 ```
 

@@ -10,8 +10,9 @@ is a claim about the *PR*, and a PR can be merged into something that is not the
 
 ## The check
 
+Set `TRUNK` with the trunk block in `base.md`, then:
+
 ```bash
-TRUNK=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)
 git -C "$WT" fetch -q origin
 git -C "$WT" merge-base --is-ancestor HEAD "origin/$TRUNK"    # exit 0 = the trunk has it
 ```
