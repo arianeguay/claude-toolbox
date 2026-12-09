@@ -99,7 +99,7 @@ Per finding: `{rec} — {icon + name (role)} {severity?} — {file:line | (gener
 Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft replies for 🗑️ and 📋, draft questions for ❓.`
 
 <!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
-**Then end your turn on the table.** Print the whole table as your reply text and close with one line: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
+**Then end your turn on the table.** Print the whole table as your reply text and close with this exact line, as plain text with no backticks or bold: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
 
 ---
 
