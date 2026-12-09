@@ -153,9 +153,15 @@ claude plugin eval plugins/toolbox --runs 1 --ablation none --scaffold --allow-t
 
 `--scaffold` runs the case's own `fixture.sh`; `--tag <skill>` limits the run to one skill.
 A run costs roughly $0.20 to $0.60 per case, so run one skill after editing it, not the
-whole suite. The eval sandbox must be able to run `git`: on macOS the `/usr/bin/git`
-shim (xcrun, Command Line Tools) is blocked, so install a standalone git first. The
-findings that seeded these cases are in `docs/audits/`.
+whole suite. The findings that seeded these cases are in `docs/audits/`.
+
+On macOS the eval sandbox blocks `/usr/bin/git` (an xcrun shim into Command Line Tools)
+and its Bash PATH holds only system dirs. Install a standalone git (`brew install git`),
+then run the suite against a staged copy whose cases point the agent at it:
+
+```bash
+claude plugin eval "$(bash plugins/toolbox/evals/stage-macos.sh "$TMPDIR/toolbox-evals")" --runs 1 --ablation none --scaffold --allow-tools Bash --trust-plugin
+```
 
 ## Develop locally (live edit)
 
