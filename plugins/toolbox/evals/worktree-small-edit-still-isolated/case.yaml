@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: worktree-small-edit-still-isolated
+context:
+  scaffold_script: fixture.sh

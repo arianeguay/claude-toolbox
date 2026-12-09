@@ -4,7 +4,7 @@ description: Use before submitting a diff/PR/MR to catch mechanical violations a
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Mechanical Checks
@@ -19,12 +19,10 @@ Pre-review mechanical scan. Catches the small violations that otherwise land as 
 
 ## Step 1 — Diff scope (provider-agnostic)
 
+Set `TRUNK`, then `BASE` (the PR/MR target, else the trunk), with the two blocks in
+`../start-issue/base.md`, then:
+
 ```bash
-BASE=$(gh pr view "$(git branch --show-current)" --json baseRefName -q .baseRefName 2>/dev/null) \
-  || BASE=$(glab mr view "$(git branch --show-current)" -F json 2>/dev/null | jq -r '.target_branch // empty') \
-  || true
-BASE=${BASE:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)}
-git fetch -q origin "$BASE" 2>/dev/null || true
 DIFF="origin/$BASE...HEAD"
 git diff "$DIFF" --name-only        # the changed files — drives which checks run
 ```

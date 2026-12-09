@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cv-qa-flow-verbatim
+context:
+  scaffold_script: fixture.sh

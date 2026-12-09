@@ -24,6 +24,8 @@ Generate or update a professional PR/MR title + description from the branch diff
 
 ## Step 1 — Context
 
+Set `TRUNK` with the trunk block in `../start-issue/base.md`, then:
+
 ```bash
 BRANCH=$(git branch --show-current)
 ROOT=$(git rev-parse --show-toplevel)
@@ -31,16 +33,15 @@ ROOT=$(git rev-parse --show-toplevel)
 # Every key is optional — an unset key falls back to detection, never to a guess.
 prof() { sed -n "s/^$1=//p" "$ROOT/PROFILE.md" ~/.claude/PROFILE.md 2>/dev/null | grep . | head -1; }
 
-# Base = the remote's default branch. This already resolves correctly on repos
+# Base = TRUNK, the remote's default branch. origin/HEAD already resolves repos
 # whose trunk isn't `main` (origin/HEAD -> origin/develop), so no key is needed
 # for the common case.
-DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@' || echo main)
 # hotfix/* targets the production branch: PRODUCTION_BRANCH if set, else master
 # if it exists on the remote, else the default.
 PROD=$(prof PRODUCTION_BRANCH)
 case "$BRANCH" in
-  hotfix/*) TARGET=${PROD:-$(git show-ref --verify -q refs/remotes/origin/master && echo master || echo "$DEFAULT")} ;;
-  *)        TARGET="$DEFAULT" ;;
+  hotfix/*) TARGET=${PROD:-$(git show-ref --verify -q refs/remotes/origin/master && echo master || echo "$TRUNK")} ;;
+  *)        TARGET="$TRUNK" ;;
 esac
 git rev-parse --abbrev-ref @{upstream} 2>/dev/null || echo "NOT_PUSHED"
 BASE=$(git merge-base HEAD "origin/$TARGET")
