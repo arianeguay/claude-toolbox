@@ -1,6 +1,9 @@
 ---
 name: clean-worktree
 description: Use when cleaning up stale git worktrees and local branches after MRs/PRs merge — worktrees whose remote branch was deleted on merge, merged branches with no worktree, backup/* safety branches, and dangling worktree records. Triggers - /clean-worktree, "clean my worktrees", "remove stale branches", "nettoie les worktrees/branches".
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # clean-worktree
@@ -199,7 +202,7 @@ Skipped (dirty — left untouched):
 Proceed? [y/N]
 ```
 
-The "NOT on the trunk" group (and any other never-deletable group) is informational — it sits outside the y/N, since there's nothing to confirm deleting. Use **AskUserQuestion** or a plain yes/no for the deletable groups. One confirmation for the whole deletable batch. If the user says no, stop — change nothing.
+The "NOT on the trunk" group (and any other never-deletable group) is informational — it sits outside the y/N, since there's nothing to confirm deleting. End your turn on the preview and its `Proceed? [y/N]` line; don't move the preview into an `AskUserQuestion` dialog, where it gets cut or dropped. <!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) --> One confirmation for the whole deletable batch. If the user says no, stop — change nothing.
 
 ### 4. Execute (only after approval)
 

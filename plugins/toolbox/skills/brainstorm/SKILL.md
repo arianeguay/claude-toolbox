@@ -2,6 +2,9 @@
 name: brainstorm
 description: Turn an open idea into a decision before anything is planned or built. Use when the WHAT is still undecided, when the user says "brainstorm", "on brainstorme", "j'ai une idée", "help me think this through", "what should this look like", "est-ce que ça vaut la peine", or describes a feature, tool or change with no settled shape. Reads the code, the tracker and memory first, asks one closed question at a time, writes the decision criteria before comparing approaches, and ends on a decided / open / out-of-scope block handed to `toolbox:plan` or filed as an issue. Do NOT use when the what is already decided (that's `toolbox:plan`) or for a single go/skip question.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Brainstorm

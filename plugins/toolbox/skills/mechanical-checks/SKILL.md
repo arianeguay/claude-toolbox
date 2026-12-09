@@ -2,6 +2,9 @@
 name: mechanical-checks
 description: Use before submitting a diff/PR/MR to catch mechanical violations a reviewer or bot would otherwise flag — debug statements, hardcoded secrets, TODOs without a tracker reference, leftover conflict markers, plus per-stack checks (Tailwind, aria-labels, i18n parity, missing migrations, N+1, Celery). Triggers - "mechanical checks", "pre-review checks", "what would the bot flag".
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Mechanical Checks

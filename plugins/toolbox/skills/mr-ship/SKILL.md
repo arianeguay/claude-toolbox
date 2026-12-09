@@ -2,6 +2,9 @@
 name: mr-ship
 description: Use when ready to submit a PR/MR for review — runs the pre-review pipeline at one of three depths (full/medium/short). Full validates a complex new PR, medium a moderate one or a delta on an already-validated PR, short a trivial PR or the final gate before flipping draft to ready. Triggers - "ship it", "ready for review", "run the pre-review pipeline", "/mr-ship short".
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Ship (pre-review pipeline)

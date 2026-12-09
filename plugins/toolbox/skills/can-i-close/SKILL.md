@@ -2,6 +2,9 @@
 name: can-i-close
 description: Use when the user asks whether the current session can be closed — checks what closing would lose or leave broken (uncommitted or unpushed work, running background jobs, temporary state on hosts, a verification the session promised to run, a handed-off command never confirmed) and answers yes or no with the one action per blocker. Triggers - /can-i-close, "je peux fermer ?", "can I close this", "on peut fermer la conversation ?", "is it safe to close".
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # can-i-close

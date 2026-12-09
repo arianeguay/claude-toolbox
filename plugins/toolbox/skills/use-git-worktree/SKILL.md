@@ -2,6 +2,9 @@
 name: use-git-worktree
 description: Create and address a git worktree for a task, at the one path every tool here agrees on. Use before touching a file for any non-trivial change, when starting work on a branch, or when a skill says to isolate work from the main checkout. Triggers - "make a worktree", "work on a branch", "isolate this", "start this in a worktree". Do NOT use for a trivial edit the user explicitly asked for on the trunk.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Use a git worktree

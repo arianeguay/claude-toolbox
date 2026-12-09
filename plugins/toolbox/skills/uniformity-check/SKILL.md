@@ -2,6 +2,9 @@
 name: uniformity-check
 description: Use after writing or before submitting a diff to verify new code matches the rest of the codebase — no reinvented utilities, no convention drift, no architectural or styling divergence, no UI placement drift. Triggers - "uniformity check", "is this consistent with the rest?", "does this match how we do it?", "check for drift".
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Uniformity Check

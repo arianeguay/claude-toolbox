@@ -1,6 +1,9 @@
 ---
 name: merge-parent
 description: Use when asked to merge the parent/base branch into the current branch, sync a feature branch with develop/main, or update a branch before review. Validates the active worktree and branch before touching anything, and runs an anti-drop check on every conflict resolution.
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # merge-parent

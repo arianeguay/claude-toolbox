@@ -105,12 +105,39 @@ The repo is the source of truth. To ship a change everywhere:
 
 ## Add a skill
 
-1. Drop a `plugins/toolbox/skills/<name>/SKILL.md` (and any support files) into the repo.
+1. Drop a `plugins/toolbox/skills/<name>/SKILL.md` (and any support files) into the repo, with the `metadata` block from [Model drift](#model-drift).
 2. Commit + push, bump `plugin.json` version.
 3. Other machines: same two commands and a restart. The skill appears as `/toolbox:<name>`.
 
 Keep it instance-agnostic: no employer names, no internal hostnames, no credentials, no
 hardcoded branch names. Project-specific values belong in `PROFILE.md`.
+
+## Model drift
+
+Claude changes from one model to the next, and a skill that worked can start behaving
+differently without anything in it changing. Two markers keep track of that.
+
+**In each skill's frontmatter**, the model it was last confirmed on and when:
+
+```yaml
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"   # or "pending" after an edit nobody has run yet
+```
+
+Update both only after a real run on that model. An edit sets `toolbox-tested-on` back to
+`"pending"`.
+
+**On a line that compensates for a model's behavior**, the model and what it did:
+
+```markdown
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog (2026-12) -->
+```
+
+Only behavior of the model gets this marker. A fact about git, a tracker, CodeRabbit or a
+machine stays true whatever the model, so it gets none. When a new model ships,
+`grep -rn "compense:" plugins/` lists what to re-test and maybe delete; use the date
+instead of a model id when the model wasn't recorded.
 
 ## Develop locally (live edit)
 

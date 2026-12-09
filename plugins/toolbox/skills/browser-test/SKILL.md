@@ -2,6 +2,9 @@
 name: browser-test
 description: Drive a browser to validate UI — visual checks, layout/CSS regression, multi-step flows, console/network inspection. Picks the right tool for the job (Chrome DevTools MCP, Playwright MCP, or playwright-cli for recordings). Use when asked to "check the UI", "screenshot the page", "test the flow in the browser", "why does this look wrong", or to verify a visual change before review.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "2026-12-09"
 ---
 
 # Browser Test

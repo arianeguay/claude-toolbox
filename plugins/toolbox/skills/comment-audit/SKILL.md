@@ -2,6 +2,9 @@
 name: comment-audit
 description: Use when validating code comments in a diff/PR/MR before merge — audits changed files for redundant, stale, missing, or over-documented comments. Triggers - "audit comments", "validate comments", "check comments", or before opening a PR/MR on a codebase that values signal over narration.
 user-invocable: true
+metadata:
+  toolbox-tested-with: "claude-opus-5-5"
+  toolbox-tested-on: "pending"
 ---
 
 # Comment Audit
@@ -78,7 +81,8 @@ Also check duplication across the diff: if two-plus files in the same diff carry
 ```
 Summary + `Default if you say "go": apply cuts and fixes, show additions for approval.`
 
-**STOP — wait for explicit confirmation.** Options: **Go** (apply cut+fix, propose adds one by one) · **Apply all** · **Let me pick** · **Report only**.
+<!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
+**Then end your turn on the table.** Print the whole table as your reply text and close with one line: `go (apply cut+fix, propose adds one by one) · apply all · pick <numbers> · report only`. Don't call `AskUserQuestion` here, and don't move the table into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing changes until the user answers.
 
 ---
 
