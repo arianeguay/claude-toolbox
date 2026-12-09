@@ -20,35 +20,39 @@ Rewrite messy Git history into a clean, professional, senior-developer-quality c
 
 ### Pre-flight Checklist
 
-Run all six before Step 1, the backup included. If the branch to clean is checked out in another worktree (`git worktree list`), run every git command in this skill as `git -C <that worktree>`: the cwd's branch is not the one to clean.
+Run the whole block before Step 1, the backup included. Every git command in this skill runs as `git -C "$WT"`: the branch to clean is often checked out in its own worktree, not in the cwd.
 
 ```bash
-# 1. Ensure working tree is clean
-git status --porcelain
+# 0. The branch to clean (the one the user named, else the current one) and its worktree
+BRANCH=${BRANCH:-$(git branch --show-current)}
+WT=$(git worktree list --porcelain | awk -v b="branch refs/heads/$BRANCH" '/^worktree /{w=substr($0,10)} $0==b{print w}')
+[ -n "$WT" ] || { echo "$BRANCH is not checked out in any worktree: stop."; exit 1; }
 
-# 2. Identify the branch and its upstream
-git branch --show-current
-git rev-parse --abbrev-ref @{upstream} 2>/dev/null
+# 1. Ensure working tree is clean
+git -C "$WT" status --porcelain
+
+# 2. Its upstream
+git -C "$WT" rev-parse --abbrev-ref @{upstream} 2>/dev/null
 
 # 3. Detect the base branch: PR/MR target if available, else the remote default
-TARGET=$(gh pr view "$(git branch --show-current)" --json baseRefName -q .baseRefName 2>/dev/null) \
-  || TARGET=$(glab mr view "$(git branch --show-current)" -F json 2>/dev/null | jq -r '.target_branch // empty') \
+TARGET=$(gh pr view "$BRANCH" --json baseRefName -q .baseRefName 2>/dev/null) \
+  || TARGET=$(glab mr view "$BRANCH" -F json 2>/dev/null | jq -r '.target_branch // empty') \
   || true
-TARGET=${TARGET:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@')}
+TARGET=${TARGET:-$(git -C "$WT" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@origin/@@')}
 TARGET=${TARGET:-main}
-git fetch -q origin "$TARGET" 2>/dev/null || true
-BASE=$(git merge-base HEAD "origin/$TARGET")
-[ -n "$BASE" ] || { echo "Cannot resolve base against origin/$TARGET — stop."; exit 1; }
+git -C "$WT" fetch -q origin "$TARGET" 2>/dev/null || true
+BASE=$(git -C "$WT" merge-base HEAD "origin/$TARGET")   # never the local trunk, which may be stale
+[ -n "$BASE" ] || { echo "Cannot resolve base against origin/$TARGET: stop."; exit 1; }
 
-# 4. Check if branch has been pushed (informational only — NEVER the rewrite scope)
-git log --oneline @{upstream}..HEAD 2>/dev/null
+# 4. Check if branch has been pushed (informational only, NEVER the rewrite scope)
+git -C "$WT" log --oneline @{upstream}..HEAD 2>/dev/null
 
 # 5. Count commits to decide strategy
-COMMIT_COUNT=$(git rev-list --count "$BASE"..HEAD)
+COMMIT_COUNT=$(git -C "$WT" rev-list --count "$BASE"..HEAD)
 # If >50 commits, prefer soft reset + recommit over interactive rebase
 
 # 6. Create safety backup
-git branch backup/$(git branch --show-current)-$(date +%Y%m%d-%H%M%S)
+git -C "$WT" branch "backup/$BRANCH-$(date +%Y%m%d-%H%M%S)"
 ```
 
 If the working tree is dirty, **stop and ask the user** whether to stash or commit first.
