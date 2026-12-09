@@ -4,7 +4,7 @@ description: Take a tracker issue from "link pasted" to "PR open, issue in revie
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Start issue

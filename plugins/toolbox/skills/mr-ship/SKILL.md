@@ -4,7 +4,7 @@ description: Use when ready to submit a PR/MR for review — runs the pre-review
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Ship (pre-review pipeline)

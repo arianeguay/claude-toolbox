@@ -4,7 +4,7 @@ description: Compress any conversation (research, decision, debug, brainstorm, p
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # ADHD Summary

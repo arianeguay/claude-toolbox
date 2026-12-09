@@ -4,7 +4,7 @@ description: Use before submitting a diff/PR/MR to catch mechanical violations a
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Mechanical Checks

@@ -4,7 +4,7 @@ model: haiku
 description: Draft or update a PR/MR title and description from the branch diff, then push and open it after validation. Triggers - "create an MR/PR", "open a merge request", "describe MR/PR", "write a PR description", "prepare the merge request", "update the MR", or before pushing a branch for review.
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # PR/MR Description

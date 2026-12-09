@@ -4,7 +4,7 @@ description: Use after writing or before submitting a diff to verify new code ma
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-09"
+  toolbox-tested-on: "pending"
 ---
 
 # Uniformity Check
