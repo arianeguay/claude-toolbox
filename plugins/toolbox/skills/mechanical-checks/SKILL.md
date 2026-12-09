@@ -42,7 +42,7 @@ Map changed files to stacks; run the checks from **every** matching `stacks/*.md
 | `*.py` | `stacks/python.md` |
 | `*.php` | `stacks/php.md` |
 
-Print a header before running:
+Print this header verbatim, as your first output and before any check runs. Keep the three lines and their labels as written; every stack this step did not match goes on `Skipped:` with its reason:
 ```
 Mechanical checks — {branch} → {BASE}
 Active: {checks that will run, given the diff}

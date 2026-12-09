@@ -75,7 +75,7 @@ Set `TRUNK`, then `BASE` (the PR/MR target, else the trunk), with the two blocks
 BRANCH=$(git branch --show-current)
 FILES=$(git diff "origin/$BASE...HEAD" --name-only | wc -l | tr -d ' ')
 ```
-Show: `Ship — {branch} → {BASE} ({FILES} files)`. Detect whether a PR/MR already exists (`gh pr view "$BRANCH"` / `glab mr view "$BRANCH"`) — this drives both Step 1 and the mode suggestion.
+Print this line verbatim, as your first output, before the mode line: `Ship — {branch} → {BASE} ({FILES} files)` (for example `Ship — feat/x → main (1 files)`). It is the run's header, not a summary to reword. Detect whether a PR/MR already exists (`gh pr view "$BRANCH"` / `glab mr view "$BRANCH"`) — this drives both Step 1 and the mode suggestion.
 
 ### Step 0.1: Behind-base guard (blocks, never skipped)
 Every step diffs three-dot (`origin/$BASE...HEAD`), which is blind to commits that landed on the base after the fork. On a behind branch, a later `git reset --soft origin/$BASE` or a naive squash turns already-merged work into phantom deletions no three-dot check sees.
@@ -90,7 +90,7 @@ If `BEHIND` > 0 → **STOP the pipeline** and report it. Offer `git rebase "orig
 ---
 
 ## Step 1 — Resolve review feedback (iterations only) — *all modes*
-If a PR/MR already exists, invoke `toolbox:review-comments-resolver` first — no point re-shipping with feedback pending, and fixing it may invalidate later steps. If no PR/MR yet → `⏭ Skipped — first ship`.
+If a PR/MR already exists, invoke `toolbox:review-comments-resolver` first — no point re-shipping with feedback pending, and fixing it may invalidate later steps. If no PR/MR yet → report it as `⏭ Skipped — first ship`, verbatim.
 
 ## Step 2 — Mechanical checks — *all modes*
 Invoke `toolbox:mechanical-checks`; under mr-ship it applies and commits the auto-fixables itself. Accumulate the rest. Never blocks.
@@ -156,7 +156,7 @@ Only strip the draft prefix / pass `--ready` if the user asks for it **in the sa
 ---
 
 ## Final report
-One section per step that ran: `✅ {label} — {result}`, `⚠️ {label} — {detail}`, `❌ {label} — {blocker}`, or `⏭ Skipped — {reason}`. Steps excluded by the mode are not listed as skips — name the mode instead.
+One section per step that ran: `✅ {label} — {result}`, `⚠️ {label} — {detail}`, `❌ {label} — {blocker}`, or `⏭ Skipped — {reason}`. Where a step names its skip line (`⏭ Skipped — first ship`), print that line as written. Steps excluded by the mode are not listed as skips — name the mode instead.
 
 ```
 STATUS: ✅ SHIPPED (medium)   |   Auto-fixes: {N}   |   Commits added: {N}
