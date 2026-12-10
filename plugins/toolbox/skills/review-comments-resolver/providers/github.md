@@ -13,6 +13,11 @@ PR=$(gh pr view "${PR_NUMBER:-$(git branch --show-current)}" --json number -q .n
 gh pr view "$PR" --json number,title,url,isDraft
 ```
 
+## Record the head (Step 3)
+```bash
+RECORDED_HEAD=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
+```
+
 ## List comments
 ```bash
 # Inline review comments (REST) — file/line/body/author/in_reply_to_id
