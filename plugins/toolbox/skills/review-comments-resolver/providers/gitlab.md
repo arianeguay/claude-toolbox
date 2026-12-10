@@ -59,7 +59,7 @@ CodeRabbit has answered once that discussion has a second note. Poll the discuss
 ```bash
 glab api "projects/:id/merge_requests/$IID/discussions/$DISCUSSION_ID" | jq '.notes | length'
 ```
-Then resolve that discussion (the resolve call above). It's your discussion, not a finding.
+Then resolve that discussion (the resolve call above). It's your discussion, not a finding. With no second note after 15 min, leave it open, post no second request, and report it as pending (SKILL.md 8B).
 
 ## Auth / errors
 - Not authenticated → `glab auth login`.
