@@ -53,12 +53,11 @@ glab api "projects/:id/merge_requests/$IID/discussions/$DISCUSSION_ID" \
 (Never resolve a `❓ Clarify` discussion — leave it open for the reviewer.)
 (Never resolve a CodeRabbit thread either, and don't `@coderabbitai` inside it — see SKILL.md 8B. Once all its findings are handled, post one general comment:)
 ```bash
-NOTE_ID=$(glab api "projects/:id/merge_requests/$IID/notes" --method POST -f body="@coderabbitai resolve" | jq -r .id)
+DISCUSSION_ID=$(glab api "projects/:id/merge_requests/$IID/discussions" --method POST -f body="@coderabbitai resolve" | jq -r .id)
 ```
-CodeRabbit has answered once the discussion holding that note has a second note: poll it, not the MR's notes from the bot, since CodeRabbit also posts "changed the description" and other system notes under its account while the request waits (MR !2225, 2026-12-10).
+CodeRabbit has answered once that discussion has a second note. Poll the discussion by its id, every 30s for about 15 min, not the MR's notes from the bot: CodeRabbit also posts "changed the description" and other system notes under its account while the request waits (MR !2225, 2026-12-10).
 ```bash
-glab api "projects/:id/merge_requests/$IID/discussions?per_page=100" \
-  | jq --argjson id "$NOTE_ID" '.[] | select(.notes[0].id == $id) | {id, n: (.notes | length)}'
+glab api "projects/:id/merge_requests/$IID/discussions/$DISCUSSION_ID" | jq '.notes | length'
 ```
 Then resolve that discussion (the resolve call above). It's your discussion, not a finding.
 
