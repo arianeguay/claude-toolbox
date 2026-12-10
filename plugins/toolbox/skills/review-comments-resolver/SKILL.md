@@ -105,6 +105,8 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft rep
 
 ## Step 6 — Execute
 
+**Fetch the PR/MR's branch before the first fix.** Compare its remote head to the one the findings were collected on: a bot that repairs rejected PRs, or another session, can push while the user reads the table. A head that moved → read the new commits, drop every finding they already fix, and build the rest on top of them.
+
 **6A — Fix `✅`:** read the code (inline → file/line; general → infer the area, search if needed), apply the fix per repo conventions, report each.
 **6B — `📋` tracker issues:** create via the tracker's CLI/MCP if available, else output a copy-paste-ready issue (title, finding, file:line, source, one-paragraph analysis, label). End the issue body with the same footer Step 8C defines, so a filed issue carries its provenance as visibly as a thread reply does.
 **6C — `❓` clarify:** draft a non-adversarial question ("I read this as X because [code reason] — was your intent X or Y? Happy to do either."). Show the user; they choose **send as-is** / **edit + send** / **override→fix** / **override→dismiss**. Post as a thread reply; **do not resolve** (keep open for the reply). Never silently dismiss a `❓`.
@@ -114,7 +116,7 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft rep
 ## Step 7 — Verify, commit, push
 Run the repo's own checks on touched files (detect: `npm run check`/`type-check`/test, `ruff`/`mypy`/`pytest`, etc.). If a fix breaks a check: correct, re-run once; if still failing, report and let the user decide. **Never commit broken code.**
 
-Then commit the fixes (one commit per logical fix) and push to the PR/MR's branch, after reading its live state: merged or closed means stop and report. Step 8 resolves a fixed thread only once the push landed (local `HEAD` equals the remote branch head).
+Then commit the fixes (one commit per logical fix) and push to the PR/MR's branch, after reading its live state: merged or closed means stop and report, and a head that moved since Step 6 goes back to Step 6's fetch. A fix that edits the PR/MR description starts from the live one, re-read right before the write, never from a saved draft: whoever pushed may have rewritten it. Step 8 resolves a fixed thread only once the push landed (local `HEAD` equals the remote branch head).
 
 ---
 
