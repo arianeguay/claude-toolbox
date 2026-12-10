@@ -13,6 +13,11 @@ IID=$(glab mr view "$MR" -F json | jq -r .iid)
 glab mr view "$MR" -F json   # iid, title, web_url
 ```
 
+## Record the head (Step 3)
+```bash
+RECORDED_HEAD=$(glab mr view "$MR" -F json | jq -r .sha)
+```
+
 ## List comments
 ```bash
 # Threads (ids to reply to and resolve): explicit page loop, never --paginate,
