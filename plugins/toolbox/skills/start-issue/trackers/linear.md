@@ -91,6 +91,10 @@ save_issue  id: <KEY>  links: [{url: <pr url>, title: "<PR/MR #<n>>"}]
 The re-read narrows the race with the integration; it cannot close it. If the save still
 returns `Duplicate attachment for duplicate url`, the integration won: read the key once
 more, and if the URL is there, treat it as linked and move on — do not retry the save.
+If that read still shows no URL, wait ~10 s and read once last; still absent, do not retry
+the save either: leave the key unlinked, carry on with the state, and name the key and the
+PR URL in the Step 8 report as "not attached" so the user can link it by hand. The PR's
+`Fixes` line still acts on the key at merge.
 
 `create_attachment` is a deprecated base64 **file upload** (`base64Content`, `filename`,
 `contentType`, `sha256` required) — it rejects a URL link outright and is not a substitute.
