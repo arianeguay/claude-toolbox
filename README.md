@@ -163,6 +163,23 @@ then run the suite against a staged copy whose cases point the agent at it:
 claude plugin eval "$(bash plugins/toolbox/evals/stage-macos.sh "$TMPDIR/toolbox-evals")" --runs 1 --ablation none --scaffold --allow-tools Bash --trust-plugin
 ```
 
+On Linux the sandbox masks `/usr/bin/git` (every call exits 126) and hides a copy under the
+home or temp dirs. `stage-linux.sh` makes each git fixture copy git into the case's own
+`.git/evalbin/` and tells the agent to run it from there:
+
+```bash
+claude plugin eval "$(bash plugins/toolbox/evals/stage-linux.sh /tmp/toolbox-evals)" --runs 1 --ablation none --scaffold --allow-tools Bash --trust-plugin
+```
+
+**Sandbox-bound cases.** Some cases cannot pass on either OS, so a failure there says
+nothing about the skill. Anything that fetches (the sandbox denies `git-upload-pack`) or
+adds a worktree (writes under `.git/worktrees/` are denied):
+`merge-parent-anti-drop`, `merge-parent-trigger-clean`, `mr-ship-trigger-first-ship`,
+`worktree-attach-server-branch`, `worktree-trigger-new-branch`,
+`worktree-small-edit-still-isolated`. On Linux the whole `.git` is read-only, so a case that
+must create a branch or commit fails there too: `clean-history-trigger-plan-first` (its
+backup branch).
+
 ## Develop locally (live edit)
 
 To iterate on a skill or hook without publishing, load the repo directly — this bypasses
