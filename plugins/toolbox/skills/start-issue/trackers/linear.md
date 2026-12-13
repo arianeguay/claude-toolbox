@@ -88,6 +88,10 @@ once more, right before saving, and save only if it is still absent:
 save_issue  id: <KEY>  links: [{url: <pr url>, title: "<PR/MR #<n>>"}]
 ```
 
+The re-read narrows the race with the integration; it cannot close it. If the save still
+returns `Duplicate attachment for duplicate url`, the integration won: read the key once
+more, and if the URL is there, treat it as linked and move on — do not retry the save.
+
 `create_attachment` is a deprecated base64 **file upload** (`base64Content`, `filename`,
 `contentType`, `sha256` required) — it rejects a URL link outright and is not a substitute.
 
