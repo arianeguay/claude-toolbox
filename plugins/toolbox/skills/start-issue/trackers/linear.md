@@ -93,8 +93,10 @@ returns `Duplicate attachment for duplicate url`, the integration won: read the 
 more, and if the URL is there, treat it as linked and move on — do not retry the save.
 If that read still shows no URL, wait ~10 s and read once last; still absent, do not retry
 the save either: leave the key unlinked, carry on with the state, and name the key and the
-PR URL in the Step 8 report as "not attached" so the user can link it by hand. The PR's
-`Fixes` line still acts on the key at merge.
+PR URL in the Step 8 report as "not attached" so the user can link it by hand. A key
+with a `Fixes` line in the PR is still closed by it at merge; any other key (a
+`Contributes to` or `Related to` key of a group PR) gets nothing at merge and stays
+unlinked until the user links it by hand.
 
 `create_attachment` is a deprecated base64 **file upload** (`base64Content`, `filename`,
 `contentType`, `sha256` required) — it rejects a URL link outright and is not a substitute.
