@@ -62,7 +62,7 @@ Re-read (`get_issue`) after saving and stop the flow if the state did not change
 "PR opened" automation when it processes the PR event, which lands after the PR exists and
 overwrites any state set ahead of it. On arr#45 an In Review saved with `attachments: []`
 read back In Progress one call later, as the integration's attachment appeared (STU-1648).
-Run the link step below first: poll `get_issue` for up to ~30 s until the PR URL shows in
+Run the link step below first: poll `get_issue` for up to ~60 s until the PR URL shows in
 `attachments`, fall back to the manual `links` save only then, and set the review state
 last.
 
@@ -75,11 +75,28 @@ the PR/MR URL within seconds of the PR opening:
 get_issue  id: <KEY>
 ```
 
-Check the returned `attachments` for that URL. Only if absent:
+Check the returned `attachments` for that URL, polling every ~10 s for up to ~60 s. A
+single-key PR attaches within about 20 s; a group PR (one branch, a `Fixes` line per key)
+was attached to neither key after 35 s, and a manual save at that point raced the
+integration into `Duplicate attachment for duplicate url` (claude-toolbox#101, PER-132).
+With several keys, poll them all in the same window.
+
+Only if a key still lacks the URL once the window closes, read that key with `get_issue`
+once more, right before saving, and save only if it is still absent:
 
 ```
 save_issue  id: <KEY>  links: [{url: <pr url>, title: "<PR/MR #<n>>"}]
 ```
+
+The re-read narrows the race with the integration; it cannot close it. If the save still
+returns `Duplicate attachment for duplicate url`, the integration won: read the key once
+more, and if the URL is there, treat it as linked and move on — do not retry the save.
+If that read still shows no URL, wait ~10 s and read once last; still absent, do not retry
+the save either: leave the key unlinked, carry on with the state, and name the key and the
+PR URL in the Step 8 report as "not attached" so the user can link it by hand. A key
+with a `Fixes` line in the PR is still closed by it at merge; any other key (a
+`Contributes to` or `Related to` key of a group PR) gets nothing at merge and stays
+unlinked until the user links it by hand.
 
 `create_attachment` is a deprecated base64 **file upload** (`base64Content`, `filename`,
 `contentType`, `sha256` required) — it rejects a URL link outright and is not a substitute.
