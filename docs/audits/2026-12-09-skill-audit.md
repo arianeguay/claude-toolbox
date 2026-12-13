@@ -328,7 +328,9 @@ rephrased (a `/skill` prompt is expanded by the harness and never calls the Skil
 
 merge-parent-anti-drop, worktree-attach-server-branch, worktree-trigger-new-branch: the
 sandbox denies writes under `.git/worktrees/` and `git fetch` runs the blocked xcrun
-`git-upload-pack`. These need Linux or a sandbox allowance to mean anything.
+`git-upload-pack`. Linux is no looser (corrected 2026-12-13): `/usr/bin/git` is masked
+there, `.git` is read-only and `git-upload-pack` is denied too. These need a sandbox
+allowance to mean anything; the README lists them as sandbox-bound.
 
 ### Not covered by a passing eval
 
