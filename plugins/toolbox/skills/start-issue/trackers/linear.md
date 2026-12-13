@@ -62,7 +62,7 @@ Re-read (`get_issue`) after saving and stop the flow if the state did not change
 "PR opened" automation when it processes the PR event, which lands after the PR exists and
 overwrites any state set ahead of it. On arr#45 an In Review saved with `attachments: []`
 read back In Progress one call later, as the integration's attachment appeared (STU-1648).
-Run the link step below first: poll `get_issue` for up to ~30 s until the PR URL shows in
+Run the link step below first: poll `get_issue` for up to ~60 s until the PR URL shows in
 `attachments`, fall back to the manual `links` save only then, and set the review state
 last.
 
@@ -75,7 +75,14 @@ the PR/MR URL within seconds of the PR opening:
 get_issue  id: <KEY>
 ```
 
-Check the returned `attachments` for that URL. Only if absent:
+Check the returned `attachments` for that URL, polling every ~10 s for up to ~60 s. A
+single-key PR attaches within about 20 s; a group PR (one branch, a `Fixes` line per key)
+was attached to neither key after 35 s, and a manual save at that point raced the
+integration into `Duplicate attachment for duplicate url` (claude-toolbox#101, PER-132).
+With several keys, poll them all in the same window.
+
+Only if a key still lacks the URL once the window closes, read that key with `get_issue`
+once more, right before saving, and save only if it is still absent:
 
 ```
 save_issue  id: <KEY>  links: [{url: <pr url>, title: "<PR/MR #<n>>"}]
