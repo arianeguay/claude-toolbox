@@ -178,7 +178,7 @@ adds a worktree (writes under `.git/worktrees/` are denied):
 `worktree-attach-server-branch`, `worktree-trigger-new-branch`,
 `worktree-small-edit-still-isolated`. On Linux the whole `.git` is read-only, so a case that
 must create a branch or commit fails there too: `clean-history-trigger-plan-first` (its
-backup branch).
+backup branch) and `ca-compress-and-staging` (its audit commit).
 
 ## Develop locally (live edit)
 
