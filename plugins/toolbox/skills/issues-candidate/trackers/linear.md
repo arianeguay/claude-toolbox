@@ -45,6 +45,18 @@ Notes:
 - Do **not** pass `id` when creating.
 - `assignee: "me"` if the user is picking the work up themselves.
 
+## Mark a duplicate (Step 3, superseded issue)
+
+After the new issue exists, update the old one:
+
+```
+save_issue
+  id:          <OLD-KEY>
+  duplicateOf: <NEW-KEY>         # moves it to the team's Duplicate status
+```
+
+If the server's `save_issue` has no `duplicateOf`, set `relatedTo: ["<NEW-KEY>"]` and `state: "Duplicate"` (or the team's canceled-type status) instead.
+
 ## Body template
 
 ```markdown

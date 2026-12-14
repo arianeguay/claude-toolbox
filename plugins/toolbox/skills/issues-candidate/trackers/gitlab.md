@@ -51,3 +51,11 @@ glab api -X POST "projects/:id/issues/<NEW_IID>/links" \
 If the API rejects `link_type` (tier limitation), create the link as `relates_to` **and** write `Blocked by #<iid>` in the description so the ordering is still recorded.
 
 Report the returned issue URL for Step 8.
+
+## Mark a duplicate (Step 3, superseded issue)
+
+After the new issue exists, close the old one with the `/duplicate` quick action, which closes it and links it to the new one:
+
+```bash
+glab issue note <OLD_IID> -m "/duplicate #<NEW_IID>"
+```
