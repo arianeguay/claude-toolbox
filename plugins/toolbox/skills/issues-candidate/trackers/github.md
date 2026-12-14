@@ -42,4 +42,12 @@ EOF
 - Estimate: a `size: S/M/L` label or a Project v2 number field, whichever the repo already uses.
 - Due date (earliest date the issue is workable, not a deadline): a Project v2 date field if the repo tracks one, else state the date in the body and say it couldn't be recorded as a real field.
 
+## Mark a duplicate (Step 3, superseded issue)
+
+After the new issue exists, close the old one as its duplicate:
+
+```bash
+gh issue close <OLD_NUMBER> --duplicate-of <NEW_NUMBER>
+```
+
 Report the returned issue URL for Step 8.
