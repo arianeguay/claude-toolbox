@@ -174,6 +174,8 @@ Real data stays in the issue: a name, address, team or timestamp the issue quote
 
 Scope discipline: every changed line traces to the issue. Findings outside it go to `toolbox:issues-candidate` at the end, not into this diff.
 
+**An issue that links a design gets compared to it before Step 6.** Screenshot the built screen next to the design's matching screen, at the same viewport, and list every difference: layout, color, control, column, wording. Each one the issue did not ask for is a question to the user before the PR opens, never a line in the PR body. Observed 2026-12-11 on GRA-4358: the MR shipped five departures from its design canvas (panels, tag colors, the Undo control, a column, the period picker), found only when the user asked why the page did not look like the design.
+
 ## Step 6 — Ship
 
 ```
