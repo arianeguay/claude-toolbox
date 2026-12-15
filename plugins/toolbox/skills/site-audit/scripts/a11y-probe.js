@@ -60,7 +60,7 @@
     const alts = [...el.querySelectorAll("img[alt],[aria-label],svg title")]
       .map((i) => i.getAttribute("alt") ?? i.getAttribute("aria-label") ?? i.textContent)
       .join(" ");
-    const own = el.matches("input[type=image]") ? el.alt : el.matches("input[type=submit],input[type=reset],input[type=button]") ? el.value : "";
+    const own = el.matches("input[type=image]") ? el.alt : el.matches("input[type=submit],input[type=reset],input[type=button]") ? el.value || { submit: "Submit", reset: "Reset" }[el.type] || "" : "";
     return { name: (own || text(el) || alts || el.getAttribute("title") || el.getAttribute("placeholder") || "").trim(), aria: false };
   };
 
@@ -172,7 +172,7 @@
   const count = (q) => document.querySelectorAll(q).length;
   // header/footer are banner/contentinfo unless nested in a sectioning element.
   const topLevel = (tag, role) =>
-    [...document.querySelectorAll(tag)].filter((el) => !el.parentElement.closest("article,aside,main,nav,section")).length + count(`[role=${role}]`);
+    [...document.querySelectorAll(`${tag}:not([role])`)].filter((el) => !el.parentElement.closest("article,aside,main,nav,section")).length + count(`[role=${role}]`);
 
   return {
     url: location.href,
