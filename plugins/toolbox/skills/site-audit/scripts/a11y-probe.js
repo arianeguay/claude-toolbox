@@ -60,7 +60,8 @@
     const alts = [...el.querySelectorAll("img[alt],[aria-label],svg title")]
       .map((i) => i.getAttribute("alt") ?? i.getAttribute("aria-label") ?? i.textContent)
       .join(" ");
-    return { name: (el.alt ?? (text(el) || alts || el.getAttribute("title") || el.getAttribute("placeholder") || "")).trim(), aria: false };
+    const own = el.matches("input[type=image]") ? el.alt : el.matches("input[type=submit],input[type=reset],input[type=button]") ? el.value : "";
+    return { name: (own || text(el) || alts || el.getAttribute("title") || el.getAttribute("placeholder") || "").trim(), aria: false };
   };
 
   const FOCUSABLE = 'a[href],button,input:not([type=hidden]),select,textarea,summary,iframe,[tabindex],[contenteditable="true"]';
@@ -164,11 +165,14 @@
   );
 
   const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter(shown).map((h) => ({
-    level: Number(h.getAttribute("aria-level") ?? h.tagName[1]),
+    level: Number(h.getAttribute("aria-level") ?? (/^H[1-6]$/.test(h.tagName) ? h.tagName[1] : 2)),
     text: text(h).slice(0, 50),
   }));
   const skips = headings.filter((h, i) => i > 0 && h.level > headings[i - 1].level + 1).map((h) => `h${h.level} "${h.text}"`);
   const count = (q) => document.querySelectorAll(q).length;
+  // header/footer are banner/contentinfo unless nested in a sectioning element.
+  const topLevel = (tag, role) =>
+    [...document.querySelectorAll(tag)].filter((el) => !el.parentElement.closest("article,aside,main,nav,section")).length + count(`[role=${role}]`);
 
   return {
     url: location.href,
@@ -178,8 +182,8 @@
     landmarks: {
       main: count("main,[role=main]"),
       nav: count("nav,[role=navigation]"),
-      banner: count("body > header,[role=banner]"),
-      contentinfo: count("body > footer,[role=contentinfo]"),
+      banner: topLevel("header", "banner"),
+      contentinfo: topLevel("footer", "contentinfo"),
     },
     headings: cap(headings.map((h) => `h${h.level} ${h.text}`), 20),
     headingSkips: skips,
