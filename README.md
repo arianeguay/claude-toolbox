@@ -31,6 +31,7 @@ plugins/toolbox/       # the plugin itself — what `source: "./plugins/toolbox"
     mr-ship/             # orchestrator: the pre-review pipeline at three depths (full/medium/short)
     uniformity-check/    # check a diff for drift vs the codebase (per-stack baselines in stacks/)
     browser-test/        # drive a browser for UI validation (DevTools MCP / Playwright MCP / playwright-cli)
+    site-audit/          # audit a live site from its URL: Lighthouse, HTTP headers, SEO per locale, a11y, content; Good/Bad/Ugly/What's next
     what-did-we-learn/   # end-of-session capture of generalizable learnings into memory
     adhd-summary/        # compress any conversation into keep/decided/open/do (+ merge verdict when a PR exists)
     can-i-close/         # can this session be closed? checks what closing would lose or leave broken, yes/no + one action per blocker
