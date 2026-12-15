@@ -1,6 +1,6 @@
 ---
 name: site-audit
-description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), accessibility beyond the score (keyboard, contrast in every state, reduced motion, semantics, reflow), and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
+description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), accessibility beyond the score (keyboard, contrast in every state, reduced motion, semantics, reflow), UI consistency (type scale, spacing, alignment, components across pages and widths), and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
@@ -9,7 +9,7 @@ metadata:
 
 # Site Audit
 
-Audit a live site from its URL and report what the measurements show. **Discover pages → Lighthouse → HTTP → SEO per locale → accessibility → content → report → issues to file.**
+Audit a live site from its URL and report what the measurements show. **Discover pages → Lighthouse → HTTP → SEO per locale → accessibility → UI consistency → content → report → issues to file.**
 
 Every finding carries its evidence: a measured value, the URL, the header. No finding from feel.
 
@@ -169,7 +169,23 @@ A CSP that blocks the script → say so under Not checked. Each violation is a f
 
 No browser available → report all of Step 5 under Not checked, with what was skipped; the Lighthouse score alone is not a pass.
 
-## Step 6: Content in 5 seconds at 375 px
+## Step 6: UI consistency
+
+Measured drift, not taste: values the site uses once, spacing off its own grid, the same component drawn three ways. Palette and typeface choices stay out; for a design critique use a dedicated design skill if one is installed.
+
+On every page from Step 1, at **375, 768 and 1280 px**, evaluate `scripts/ui-probe.js` in the browser (same tool and calling convention as `a11y-probe.js`) and keep each output with its page and width. Then compare them: a value is a finding when one page or one width disagrees with the rest.
+
+- **Type scale** (`type`): `fontSizes` and `fontWeights` are every rendered value with its count. `fontSizeOneOffs` (used by one element) are off-scale candidates; `under12px`, `bodyLineHeight` outside 1.4 to 1.7 and `longLines` over about 75 characters per line are findings as measured.
+- **Spacing** (`spacing`): `baseUnit` says whether the site has a 4 or 8 px grid (80% of values on it). With one, `offGrid` lists the rare values off it. `siblingGroups` lists repeated siblings of the same kind (cards, sections, list items) whose padding, radius or gaps between them differ.
+- **Alignment and layout** (`layout`): `leftEdgeNearMiss` lists blocks whose text starts 1 to 8 px from a line most blocks share (confirm on a screenshot: an intentional indent is not a finding); `containers` lists max-widths, which should match across pages; `horizontalScroll`, `clipped` (text cut by `overflow: hidden`) and `ellipsis` are findings as measured.
+- **Components** (`components`): every distinct look of a button and an input, with counts. Compare across pages: the same role with a different radius, padding, font size or height is a finding; a deliberate variant (primary, secondary) shows the same variant on every page.
+- **Responsive** (`responsive`): `oneWordPerLine` lists headings, buttons and links wrapping into a word per line; `cropped` lists `object-fit: cover` images showing under 70% of the picture, to check by eye for a cut subject. Compare widths: a finding present at 768 but not at 375 or 1280 is a breakpoint gap.
+
+When the repo has design tokens (CSS custom properties, a Tailwind config, a tokens file), compare the measured values to them instead of to the site's own majority. Each finding names the page, width, selector, measured value and expected value: `(/about @768, section.cards > article: vertical gaps 24/32/24, expected 24 like / and /work)`.
+
+No browser available → report Step 6 under Not checked.
+
+## Step 7: Content in 5 seconds at 375 px
 
 Open the home page at 375 px wide (browser, or Lighthouse's `final-screenshot` audit as a fallback) and look at the first screen only. In 5 seconds, can a stranger tell:
 
@@ -180,11 +196,11 @@ Open the home page at 375 px wide (browser, or Lighthouse's `final-screenshot` a
 
 Each "no" is a finding, quoted with what the screen says instead.
 
-## Step 7: Trace to the source
+## Step 8: Trace to the source
 
-When the site's repo is in the working directory, trace each Bad and Ugly finding to the file that causes it: the metadata function that falls back to the default locale, the header config, the CSS rule with the background image. Search with the evidence itself (the duplicated title string, the header value, the image filename). A finding traced to `file:line` is a fix someone can start; one that is not says "source not located".
+When the site's repo is in the working directory, trace each Bad and Ugly finding to the file that causes it: the metadata function that falls back to the default locale, the header config, the CSS rule with the background image, the stylesheet or token that sets an off-scale size or spacing (search the measured value: `14px`, `0.875rem`). Search with the evidence itself (the duplicated title string, the header value, the image filename). A finding traced to `file:line` is a fix someone can start; one that is not says "source not located".
 
-## Step 8: Report
+## Step 9: Report
 
 Use this format exactly. One finding per line, each with its evidence. Bad and Ugly ordered by impact; What's next by gain for effort.
 
@@ -199,6 +215,7 @@ Use this format exactly. One finding per line, each with its evidence. Bad and U
 ### Bad
 - <broken today, concrete case, evidence> (`/en` title is "Accueil", same as `/`; `src/app/[locale]/layout.tsx:12`)
 - <accessibility finding: WCAG criterion, page, element> (WCAG 2.4.7, /, `button.menu-toggle`: no focus ring, outline none)
+- <UI finding: page, width, selector, measured vs expected> (/contact @375, `a.button`: radius 4px, 14px font; every other page 8px, 16px)
 
 ### Ugly
 - <works, but breaks on a plausible trigger: name the trigger> (HSTS absent: a first visit over http is open to downgrade)
@@ -210,7 +227,7 @@ Use this format exactly. One finding per line, each with its evidence. Bad and U
 - <step skipped and why> (Step 5c reduced motion: the browser tool cannot emulate media)
 ```
 
-## Step 9: Issues worth filing
+## Step 10: Issues worth filing
 
 End with the 1 to 5 findings worth an issue: Bad first, then Ugly with a real trigger. One line each: proposed title, the finding it fixes, rough effort. **File nothing.** Wait for the user's approval, then hand the approved list to `toolbox:issues-candidate`, which dedups against the tracker and files with full metadata.
 
