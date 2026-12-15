@@ -25,8 +25,9 @@ fixer's 👀 reads as yours. There, a 👀 is yours only if this session added i
   `held by <login> (shared identity)`, whatever `mine` reads: an app token's `viewerHasReacted`
   can read false, then true, on the same 👀.
 - **Adding yours can return theirs.** `addReaction` on a 👀 that already exists adds nothing and
-  returns that one, with its own `createdAt`. A `createdAt` earlier than the read that found the
-  review unclaimed means the other fixer claimed it in between: held, fix nothing on it.
+  returns that one, with its own `createdAt`. Take the time just before the add, then wait one
+  second: a `createdAt` earlier than that time, or in the same second, is a 👀 the other fixer
+  added after your read: held, fix nothing on it.
 
 A host whose instructions name no such fixer is not shared: rules 2 and 3 apply as written.
 
@@ -59,8 +60,9 @@ query($id:ID!){ node(id:$id){ ... on PullRequestReview {
 # others > 0 → held by the logins that are not yours; others == 0 → unclaimed (the EYES
 # group is listed even when nobody reacted).
 
-# Claim it. On a shared identity, take READ_AT=$(date -u +%FT%TZ) just before the read
-# above: a createdAt earlier than READ_AT is the other fixer's 👀, not one this call added.
+# Claim it. On a shared identity, take ADD_AT=$(date -u +%FT%TZ); sleep 1 right before the
+# call: a createdAt at or before ADD_AT (same second included) is the other fixer's 👀, not
+# one this call added. The sleep keeps your own 👀 out of ADD_AT's second.
 gh api graphql -F id="$REVIEW_ID" -f query='
 mutation($id:ID!){ addReaction(input:{subjectId:$id, content:EYES}){ reaction{ content createdAt } } }'
 ```
