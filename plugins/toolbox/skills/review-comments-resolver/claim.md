@@ -17,9 +17,19 @@ the signal both sides read, so every toolbox skill that fixes a review checks it
    fix nothing on that review, and report both claims for the user to settle.
 5. **Leave your 👀 in place after the fix.** It records who took the review.
 
-**A shared identity defeats the claim.** If the host CLI runs as the same account as another
-fixer (two automations on one bot token), their 👀 reads as yours. Say so in the report rather
-than counting that review as unclaimed.
+**On a shared identity, yours is what this session added.** When the host's instructions say the
+host CLI runs as the same account as another fixer (two automations on one bot token), that
+fixer's 👀 reads as yours. There, a 👀 is yours only if this session added it:
+
+- **A 👀 from your account that this session did not add → held** by the other fixer. Report it as
+  `held by <login> (shared identity)`, whatever `mine` reads: an app token's `viewerHasReacted`
+  can read false, then true, on the same 👀.
+- **Adding yours can return theirs.** `addReaction` on a 👀 that already exists adds nothing and
+  returns that one, with its own `createdAt`. Take the time just before the add, then wait one
+  second: a `createdAt` earlier than that time, or in the same second, is a 👀 the other fixer
+  added after your read: held, fix nothing on it.
+
+A host whose instructions name no such fixer is not shared: rules 2 and 3 apply as written.
 
 ## What "the review" is
 
@@ -50,9 +60,11 @@ query($id:ID!){ node(id:$id){ ... on PullRequestReview {
 # others > 0 → held by the logins that are not yours; others == 0 → unclaimed (the EYES
 # group is listed even when nobody reacted).
 
-# Claim it
+# Claim it. On a shared identity, take ADD_AT=$(date -u +%FT%TZ); sleep 1 right before the
+# call: a createdAt at or before ADD_AT (same second included) is the other fixer's 👀, not
+# one this call added. The sleep keeps your own 👀 out of ADD_AT's second.
 gh api graphql -F id="$REVIEW_ID" -f query='
-mutation($id:ID!){ addReaction(input:{subjectId:$id, content:EYES}){ reaction{ content } } }'
+mutation($id:ID!){ addReaction(input:{subjectId:$id, content:EYES}){ reaction{ content createdAt } } }'
 ```
 
 ### GitLab
