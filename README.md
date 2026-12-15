@@ -175,8 +175,10 @@ claude plugin eval "$(bash plugins/toolbox/evals/stage-linux.sh /tmp/toolbox-eva
 The Linux sandbox needs unprivileged user namespaces. Where the kernel restricts them
 (`kernel.apparmor_restrict_unprivileged_userns=1`, Ubuntu's default), it cannot start
 (`apply-seccomp: ... nested userns is capability-restricted`), every shell call fails and
-the judge fails every case, the existing ones included. Check `unshare -Ur true` succeeds
-before reading a FAIL as the skill's.
+the judge fails cases whatever the skill does, the existing ones included. Before reading a
+FAIL as the skill's, check that `unshare -Ur true` exits 0; on a restricted host it exits 1
+with `unshare: write failed /proc/self/uid_map: Operation not permitted`. `sysctl
+kernel.apparmor_restrict_unprivileged_userns` printing `= 1` says the same.
 
 **Sandbox-bound cases.** Some cases cannot pass on either OS, so a failure there says
 nothing about the skill. Anything that fetches (the sandbox denies `git-upload-pack`) or
