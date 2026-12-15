@@ -200,6 +200,14 @@ Unsure between Resolves and Contributes → Contributes. A wrong Contributes cos
 
 The key goes in the PR/MR **title** only for Resolves. The adapter gives the words for each type.
 
+### A review that lands before the flow ends
+
+A review on this PR (a bot's, often within minutes) is fixed through
+`toolbox:review-comments-resolver`, never by hand: it claims the review with a 👀 before the first
+fix and leaves alone one that another actor's 👀 already holds (`../review-comments-resolver/claim.md`).
+A reviewer bot's own rework agent may be fixing that review already; two fixers on one branch push
+over each other.
+
 ## Step 7 — Move the issue to In Review
 
 Adapter step. Set the in-review state and link the PR/MR back on the issue, through the tracker's native link (the Step 6 link-type line, a Linear attachment), not just a comment.
