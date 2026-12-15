@@ -51,7 +51,9 @@ Collect four categories, **including both inline (has a file/line) and general (
 - **C. CodeRabbit** — CodeRabbit author; inline; unresolved. Also read its **summary comment** (don't treat as a finding) to pull nitpicks lacking an inline note (mark `[nitpick]`).
 - **D. Review bodies** (GitHub): a review that requests changes, from a human or a bot, can carry every finding in its body and none inline. Neither threads nor general comments contain it, so a changes-requested review with no thread reads as all-clear unless the reviews are listed too *(see provider file)*. Each numbered point is a finding, position `(review body)`.
 
-Capture per finding: file + line (or `(general comment)` / `(review body)`), body, author, and the **thread/discussion id** (needed to reply + resolve in Step 8; a review body has none). If nothing unresolved → DONE, report all-clear.
+Capture per finding: file + line (or `(general comment)` / `(review body)`), body, author, the **thread/discussion id** (needed to reply + resolve in Step 8; a review body has none), and the **review it belongs to** (the claim in Step 6 sits there, see `claim.md`). If nothing unresolved → DONE, report all-clear.
+
+**Leave out a review someone else already claimed.** Read each review's 👀 now (`claim.md`): one held by another actor keeps its findings out of the table, which lists it below as `held by <login>`. Its fix is theirs.
 
 ---
 
@@ -108,6 +110,8 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft rep
 ## Step 6 — Execute
 
 **Fetch the PR/MR's branch before the first fix.** Compare its remote head to the SHA Step 3 recorded: a bot that repairs rejected PRs, or another session, can push while the user reads the table. A head that moved → read the new commits (`git log -p <recorded>..<new head>`), bring the local branch up to them, and make the new head the recorded one. A finding they already fix becomes `🗑️ Dismiss` (already fixed), so Step 8 still replies to it and resolves it; fix the others on top.
+
+**Claim each review before its first fix.** For every review that has a `✅` finding, read its 👀 again and add yours (`claim.md`). Held by another actor since Step 3 → drop its findings from this run and say who holds it.
 
 **6A — Fix `✅`:** read the code (inline → file/line; general → infer the area, search if needed), apply the fix per repo conventions, report each.
 **6B — `📋` tracker issues:** create via the tracker's CLI/MCP if available, else output a copy-paste-ready issue (title, finding, file:line, source, one-paragraph analysis, label). End the issue body with the same footer Step 8C defines, so a filed issue carries its provenance as visibly as a thread reply does.
@@ -174,6 +178,7 @@ Read the one matching `$HOST` and use its worked flow wherever a step says *(see
 | No PR/MR for branch | STOP — provide the number |
 | CLI not authenticated | STOP — `gh auth login` / `glab auth login` |
 | No unresolved comments | DONE — all-clear |
+| Review held by another actor's 👀 | SKIP that review — report `held by <login>` |
 | Bot poll timeout | WARN — proceed with what's found so far |
 | Ambiguous human comment | ASK — clarify before fixing |
 | Verify fails after retry | WARN — report, don't commit |

@@ -33,10 +33,10 @@ query($owner:String!,$repo:String!,$pr:Int!){
   repository(owner:$owner,name:$repo){ pullRequest(number:$pr){
     reviewThreads(first:100){ nodes{
       id isResolved isOutdated
-      comments(first:50){ nodes{ databaseId author{login} path line body } }
+      comments(first:50){ nodes{ databaseId author{login} path line body pullRequestReview{ id } } }
     }}}}}'
 ```
-Each `node.id` is the **thread id** (for reply + resolve). Take threads where `isResolved == false`. Map a REST comment to its thread via the shared `databaseId` in the thread's `comments`.
+Each `node.id` is the **thread id** (for reply + resolve); the first comment's `pullRequestReview.id` is the review to claim (`claim.md`). Take threads where `isResolved == false`. Map a REST comment to its thread via the shared `databaseId` in the thread's `comments`.
 
 ## Review bodies (findings with no thread)
 A reviewer can put its findings in the body of a review rather than in inline comments; neither the threads nor the issue comments above contain that body. List the reviews still standing: each reviewer's latest decisive review when it requests changes, plus any commented review with a body on the current head.
@@ -48,7 +48,7 @@ gh api "repos/$OWNER/$REPO/pulls/$PR/reviews" --paginate | jq -s --arg head "$HE
      | group_by(.user.login) | map(last | select(.state == "CHANGES_REQUESTED"))) as $blocking
   | map(select(.state == "COMMENTED" and .commit_id == $head and (.body // "") != "")) as $notes
   | ($blocking + $notes) | unique_by(.id) | .[]
-  | {id, user: .user.login, state, commit: .commit_id[0:7], body}'
+  | {id, node_id, user: .user.login, state, commit: .commit_id[0:7], body}'
 ```
 `--paginate` prints one array per page, hence `jq -s add`. Skip CodeRabbit's and Bugbot's own review bodies here: they summarise their inline findings. Each numbered point of a remaining body is one finding, `(review body)` as its position. A review body has no thread: answer it with one general comment (`gh pr comment`) taking its points in order, and resolve nothing. Never dismiss the review itself: that is the reviewer's to withdraw, or a new review's to replace.
 
