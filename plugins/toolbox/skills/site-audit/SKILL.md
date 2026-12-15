@@ -34,7 +34,7 @@ Scripts live next to this file; set `SKILL_DIR` to this skill's folder.
 
 ```bash
 curl -sSL https://example.com/sitemap.xml | grep -oE '<loc>[^<]+' | head -20
-curl -sSL https://example.com/ | grep -oE 'href="/[^"#?]*"' | sort -u | head -30
+curl -sSL https://example.com/ | grep -oE "href=[\"']?/[^\"' >#?]*" | sort -u | head -30
 ```
 
 Pick the home page plus 2 to 4 representative pages (one per template: a list, a detail, a contact or about page), **and every locale variant of each** (`/` and `/en`, `/fr/` and `/en-US/`). Name the list before measuring. More than about 8 pages → audit the templates, not every URL.

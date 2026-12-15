@@ -35,7 +35,11 @@ for (const url of process.argv.slice(2)) {
     "twitter:card": meta(html, "twitter:card"),
     "twitter:image": meta(html, "twitter:image"),
     jsonld: [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => {
-      try { return JSON.parse(m[1])["@type"] ?? "untyped"; } catch { return "INVALID JSON"; }
+      let data;
+      try { data = JSON.parse(m[1]); } catch { return "INVALID JSON"; }
+      const nodes = [data].flat().flatMap((d) => [d, ...(d?.["@graph"] ?? [])]);
+      const types = nodes.flatMap((n) => n?.["@type"] ?? []);
+      return types.length ? types.join(",") : "untyped";
     }),
     imgNoAlt: [...html.matchAll(/<img\b[^>]*>/gi)].filter((m) => attr(m[0], "alt") === undefined).length,
   };
