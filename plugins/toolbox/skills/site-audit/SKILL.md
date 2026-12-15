@@ -1,6 +1,6 @@
 ---
 name: site-audit
-description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), accessibility beyond the score, and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
+description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), accessibility beyond the score (keyboard, contrast in every state, reduced motion, semantics, reflow), and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
@@ -105,16 +105,69 @@ Pass every page from Step 1, locales together. Check:
 
 ## Step 5: Accessibility beyond the score
 
-A 100 accessibility score covers what axe can detect. Check the rest on the home page, with `browser-test`'s tool when a browser is available:
+**A Lighthouse accessibility 100 is the floor, not the proof.** Lighthouse runs a subset of axe-core, and automated rules catch roughly a third of real issues. In a real audit every page scored 100 on mobile and desktop while keyboard, focus, contrast in hover and dark states, reduced motion and reflow had never been looked at. Never report the score as "accessible".
 
-- **Label in name:** a button or link whose visible text is not inside its accessible name (`aria-label="Menu"` on a button reading "Open navigation").
-- **Focus:** tab through the page; every interactive element shows a visible focus ring, the order follows the layout, and a "skip to content" link exists on long navs.
-- **Contrast:** text over images or gradients, which axe skips.
-- **Alt text:** `imgNoAlt` from `page-meta.mjs`, then read the alts present: a filename or "image" is not alt text.
-- **`lang`** on `<html>` and on inline passages in another language.
-- **Reduced motion:** with `prefers-reduced-motion: reduce` emulated, autoplaying animation stops.
+Run this pass in a browser, with `browser-test`'s tool (any tool that can press keys, evaluate a script, resize the viewport and emulate media), on the home page and one page per template from Step 1. `scripts/a11y-probe.js` is a function to evaluate in the page (`evaluate_script` and `browser_evaluate` take it as is; a tool that takes an expression gets `(<file contents>)()`). It reads the current state only, so re-run it after every state change below and keep each output with the state it measured.
 
-No browser available → report this step as not checked, with what was skipped.
+Each finding cites the WCAG 2.2 criterion, the page and the element: `(WCAG 2.5.3, /, a[href="/en"] shows "EN", named "Switch to English")`.
+
+### 5a. Keyboard only
+
+Load the page, then press Tab and read `document.activeElement` after each press, at least through the header and the first screen (`tabStops` in the probe says how many there are).
+
+- **Order** follows the reading order (2.4.3). `tabOrderJumps` lists focus moving up the page; `positiveTabindex` lists the usual cause.
+- **Reachable:** every control you can click is reached by Tab, and nothing hidden is (`hiddenFocusable`, 2.1.1, 2.4.3).
+- **Focus visible** on every stop (2.4.7): run the probe while each stop is focused; `focused.outline` is `none` with `boxShadow` `none` → no ring. The ring's contrast against the background is at least 3:1 (1.4.11).
+- **Skip link** (2.4.1): the first Tab shows it (`skipLink`), Enter moves focus to the main content, and the next Tab continues from there.
+- **Menus, dialogs, chat panels** (`toggles`, `dialogs`): each opens with Enter or Space, moves focus inside, keeps it there while open (a dialog traps it, 2.4.3), closes on Escape, and gives focus back to the control that opened it. No keyboard trap anywhere else (2.1.2).
+
+### 5b. Contrast in every state
+
+`contrastFails` checks text against its solid background: 4.5:1 for text, 3:1 for large text (1.4.3). Run it in each state the page has, not only the first render:
+
+- hovered and focused buttons and links (hover with the tool, then probe);
+- dark or colored sections further down the page (scroll, then probe);
+- every theme: emulate `prefers-color-scheme: dark` and use any theme toggle;
+- open menus and dialogs.
+
+`textOverImage` lists text over an image or gradient, which no script judges: screenshot it and check by eye. UI component borders and focus rings need 3:1 (1.4.11).
+
+### 5c. Reduced motion
+
+Emulate `prefers-reduced-motion: reduce` (Playwright `page.emulateMedia({ reducedMotion: "reduce" })`, Chrome DevTools Rendering panel or `Emulation.setEmulatedMedia`) and reload. `motion.reducedMotion` must read `true`, or the emulation did not apply.
+
+- `runningAnimations` drops to 0 or near it, and autoplaying carousels or videos stop (2.2.2, 2.3.3). `reducedMotionRules: 0` with readable sheets means the CSS never asks.
+- `hiddenText` lists text at opacity near 0. Compare with the normal run: text that stays hidden under reduced motion sits behind a fade-in that never runs, which is a Bad finding (content lost), not an Ugly one. Scroll the page once first so scroll-triggered reveals get their chance.
+
+No emulation in the tool → report 5c as not checked.
+
+### 5d. Semantics from the accessibility tree
+
+- **Landmarks** (1.3.1): one `main`, a `nav` for the menu, a banner and a contentinfo.
+- **Headings** (1.3.1, 2.4.6): one `h1`, no `headingSkips`, and the outline in `headings` reads as the page's structure.
+- **Accessible names** (4.1.2, 2.5.3): `nameIssues` lists controls with no name, and **label-in-name** failures where the visible text is not inside the name (a link showing "EN" named "Switch to English": a voice user saying "click EN" gets nothing).
+- **Live regions** (4.1.3): content that streams or changes without a page load (a chat answer, a form result, a toast, a counter) sits in a `liveRegions` entry, or a screen reader announces nothing. Trigger it and check the region's text changed.
+- **Images** (1.1.1): `imgNoAlt` and `imgBadAlt` (a filename or "image"), then read the alts: meaningful for content, `alt=""` for decoration.
+- **Language** (3.1.1, 3.1.2): `lang` matches the page; a passage or a language-switcher link in another language carries its own `lang` (`langFragments`).
+
+### 5e. Reflow and targets
+
+- **320 px** (1.4.10): set the viewport to 320 px wide and probe: `horizontalScroll` is `none` and `overflowing` is empty. Screenshot it and look for clipped or overlapping text.
+- **200% zoom** (1.4.4): a 1280 px viewport at 200% is a 640 px layout; set the viewport to 640 px, probe, and check the same things.
+- **Targets** (2.5.8): `smallTargets` lists controls under 24x24 px that fail the spacing exception. Probe at 320 px too: menus crowd at phone width.
+
+### 5f. Full axe-core run (optional)
+
+Covers the rules Lighthouse skips. Inject a pinned build and run it in the same page:
+
+```js
+await new Promise((ok, ko) => document.head.appendChild(Object.assign(document.createElement("script"), { src: "https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js", onload: ok, onerror: () => ko(new Error("axe blocked")) })));
+(await axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => `${v.id} ${v.impact} x${v.nodes.length} ${v.nodes[0].target.join(" ")}`);
+```
+
+A CSP that blocks the script → say so under Not checked. Each violation is a finding with its axe rule id and WCAG tags.
+
+No browser available → report all of Step 5 under Not checked, with what was skipped; the Lighthouse score alone is not a pass.
 
 ## Step 6: Content in 5 seconds at 375 px
 
@@ -145,6 +198,7 @@ Use this format exactly. One finding per line, each with its evidence. Bad and U
 
 ### Bad
 - <broken today, concrete case, evidence> (`/en` title is "Accueil", same as `/`; `src/app/[locale]/layout.tsx:12`)
+- <accessibility finding: WCAG criterion, page, element> (WCAG 2.4.7, /, `button.menu-toggle`: no focus ring, outline none)
 
 ### Ugly
 - <works, but breaks on a plausible trigger: name the trigger> (HSTS absent: a first visit over http is open to downgrade)
@@ -153,7 +207,7 @@ Use this format exactly. One finding per line, each with its evidence. Bad and U
 - <better practice or simplification, its gain, its source> (serve hero as AVIF via the image component: about 1 MB less on mobile, web.dev/articles/serve-images-avif)
 
 ### Not checked
-- <step skipped and why> (Step 5 focus order: no browser in this session)
+- <step skipped and why> (Step 5c reduced motion: the browser tool cannot emulate media)
 ```
 
 ## Step 9: Issues worth filing
@@ -165,6 +219,7 @@ End with the 1 to 5 findings worth an issue: Bad first, then Ugly with a real tr
 - Never guess a URL; ask for it.
 - Never run two Lighthouse runs at once.
 - Never `2>/dev/null` on a measurement; print one record before trusting a count.
-- Every finding carries its evidence. No evidence, no finding.
+- Every finding carries its evidence. No evidence, no finding. An accessibility finding also names its WCAG criterion, page and element.
+- A Lighthouse accessibility 100 is never reported as "accessible": without Step 5 in a browser, accessibility goes under Not checked.
 - Compare every locale variant; a single-page check misses the worst SEO bugs.
 - File nothing before the user approves.
