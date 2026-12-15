@@ -180,6 +180,15 @@ FAIL as the skill's, check that `unshare -Ur true` exits 0; on a restricted host
 with `unshare: write failed /proc/self/uid_map: Operation not permitted`. `sysctl
 kernel.apparmor_restrict_unprivileged_userns` printing `= 1` says the same.
 
+No eval flag gets around it, and running from inside a Claude session changes nothing: the
+restriction is the kernel's, for every unprivileged process. A trace from such a host shows
+`/tmp/claude-eval-*/home/.bashrc: Permission denied` before the `apply-seccomp` line, and the
+judge fails a case even when the agent met every criterion with Read, Write and Edit alone.
+Run the suite elsewhere: on macOS with `stage-macos.sh`, or on a Linux host where
+`unshare -Ur true` exits 0. Lifting the restriction on the host takes root (the sysctl, or an
+AppArmor profile granting `userns` to the sandbox), so it is the host owner's call, not the
+eval's.
+
 **Sandbox-bound cases.** Some cases cannot pass on either OS, so a failure there says
 nothing about the skill. Anything that fetches (the sandbox denies `git-upload-pack`) or
 adds a worktree (writes under `.git/worktrees/` are denied):
