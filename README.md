@@ -172,6 +172,12 @@ home or temp dirs. `stage-linux.sh` makes each git fixture copy git into the cas
 claude plugin eval "$(bash plugins/toolbox/evals/stage-linux.sh /tmp/toolbox-evals)" --runs 1 --ablation none --scaffold --allow-tools Bash --trust-plugin
 ```
 
+The Linux sandbox needs unprivileged user namespaces. Where the kernel restricts them
+(`kernel.apparmor_restrict_unprivileged_userns=1`, Ubuntu's default), it cannot start
+(`apply-seccomp: ... nested userns is capability-restricted`), every shell call fails and
+the judge fails every case, the existing ones included. Check `unshare -Ur true` succeeds
+before reading a FAIL as the skill's.
+
 **Sandbox-bound cases.** Some cases cannot pass on either OS, so a failure there says
 nothing about the skill. Anything that fetches (the sandbox denies `git-upload-pack`) or
 adds a worktree (writes under `.git/worktrees/` are denied):
