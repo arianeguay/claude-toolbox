@@ -37,7 +37,7 @@ for (const url of process.argv.slice(2)) {
     jsonld: [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => {
       let data;
       try { data = JSON.parse(m[1]); } catch { return "INVALID JSON"; }
-      const nodes = [data].flat().flatMap((d) => [d, ...(d?.["@graph"] ?? [])]);
+      const nodes = [data].flat().flatMap((d) => [d, ...[d?.["@graph"] ?? []].flat()]);
       const types = nodes.flatMap((n) => n?.["@type"] ?? []);
       return types.length ? types.join(",") : "untyped";
     }),
