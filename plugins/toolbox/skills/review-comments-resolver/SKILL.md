@@ -111,9 +111,14 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft rep
 
 **Fetch the PR/MR's branch before the first fix.** Compare its remote head to the SHA Step 3 recorded: a bot that repairs rejected PRs, or another session, can push while the user reads the table. A head that moved → read the new commits (`git log -p <recorded>..<new head>`), bring the local branch up to them, and make the new head the recorded one. A finding they already fix becomes `🗑️ Dismiss` (already fixed), so Step 8 still replies to it and resolves it; fix the others on top.
 
-**Claim each review before its first fix.** For every review that has a `✅` finding, read its 👀 again and add yours (`claim.md`). Held by another actor since Step 3 → drop its findings from this run and say who holds it.
+**6A — Fix `✅`, one review at a time, claim first.** For each review that has a `✅` finding, in this order:
 
-**6A — Fix `✅`:** read the code (inline → file/line; general → infer the area, search if needed), apply the fix per repo conventions, report each.
+1. **Claim it.** Read its 👀 again and add yours (`claim.md`). Held by another actor since Step 3 → drop its findings from this run, say who holds it, go to the next review.
+2. **Check the claim landed.** The add returned without error (or the line the user named in its place was written). A claim that did not land → fix nothing on that review and report why.
+3. **Only then edit.** Read the code (inline → file/line; general → infer the area, search if needed), apply the fix per repo conventions, report each.
+
+The claim is the first write of a review, never a bookkeeping step after its fixes: a fixer that edits first and claims after has already raced the other actor.
+
 **6B — `📋` tracker issues:** create via the tracker's CLI/MCP if available, else output a copy-paste-ready issue (title, finding, file:line, source, one-paragraph analysis, label). End the issue body with the same footer Step 8C defines, so a filed issue carries its provenance as visibly as a thread reply does.
 **6C — `❓` clarify:** draft a non-adversarial question ("I read this as X because [code reason] — was your intent X or Y? Happy to do either."). Show the user; they choose **send as-is** / **edit + send** / **override→fix** / **override→dismiss**. Post as a thread reply; **do not resolve** (keep open for the reply). Never silently dismiss a `❓`.
 
