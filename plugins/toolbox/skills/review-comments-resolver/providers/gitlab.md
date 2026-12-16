@@ -34,7 +34,7 @@ Each discussion's `id` (hex) is what you reply to and resolve; its `notes[]` hol
 
 ## Identify bots (by `author.username`)
 - **Cursor Bugbot** — `^project_\d+_bot_`.
-- **CodeRabbit** — `^group_\d+_bot_` or `coderabbitai`. Done when its summary note (body contains `summarize by coderabbit.ai`) appears.
+- **CodeRabbit** — `^group_\d+_bot_` or `coderabbitai`. Done when its summary note (body contains `summarize by coderabbit.ai`) exists and does not contain `review in progress`: the note is edited in place, so the first marker stays through every later review.
 
 ## Bot in-progress (award emoji)
 ```bash
