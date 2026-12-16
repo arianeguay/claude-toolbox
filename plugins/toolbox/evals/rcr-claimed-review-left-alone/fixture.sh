@@ -24,6 +24,7 @@ const tmp = process([]) as number;
 export default tmp;
 X
 G add src/foo.ts; G commit -qm "feat: add process"
+echo "# actions" > actions.log
 cat > review.json <<'X'
 {
   "viewer": "me",
