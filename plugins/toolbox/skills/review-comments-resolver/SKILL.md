@@ -33,7 +33,7 @@ Detect the PR/MR for the current branch *(see provider file)*. If none, STOP —
 
 A review in flight = incomplete findings. Detect active bots and poll (every 30s, ~5–10 min max) until done, then proceed. If no bots are present, skip.
 
-- **CodeRabbit** — done when its summary comment appears (body contains `summarize by coderabbit.ai`).
+- **CodeRabbit** — done when its summary comment exists (body contains `summarize by coderabbit.ai`) and no longer carries `review in progress`. CodeRabbit edits that one comment in place on every push, so after its first review the summary marker is always there, even while a new review runs (MR !2268, 2026-12-16: a finding landed 15 min after the summary existed).
 - **Cursor Bugbot** — has an in-progress signal per host.
 
 The author patterns and the await signals differ per host *(see provider file)*.
@@ -140,7 +140,7 @@ Then commit the fixes (one commit per logical fix) and push to the PR/MR's branc
 
 **CodeRabbit threads are the exception: never resolve them by hand.** CodeRabbit approves the PR/MR once its own findings are resolved, and repos that require that approval gate on CodeRabbit resolving them itself; a hand-resolved thread gets reopened by the gate (seen on GitLab: "only CodeRabbit may resolve its own findings"). Don't `@coderabbitai` inside the thread either: CodeRabbit resolves, *then* posts its answer in the same thread, and on GitLab any new note reopens a resolved discussion, so it undoes itself. Instead:
 1. Post the 8A rationale in each dismissed/deferred CodeRabbit thread **without** mentioning `@coderabbitai` (a mention makes it answer in-thread).
-2. Once every CodeRabbit finding is handled, post **one general PR/MR comment** (not a thread reply): `@coderabbitai resolve`. It resolves all its threads and answers in that general comment, so nothing lands back in a thread.
+2. Once every CodeRabbit finding is handled, list the unresolved threads again and check the summary no longer says `review in progress`: the request resolves every CodeRabbit thread, including one that landed after Step 3 and was never triaged (MR !2268, 2026-12-16: a finding posted 24 s before the request was closed unread). A CodeRabbit thread not triaged this session sends the run back to Step 4 for it; a summary still saying `review in progress` means poll as in Step 2, then list the threads again. Only once both checks come back clean, post **one general PR/MR comment** (not a thread reply): `@coderabbitai resolve`. It resolves all its threads and answers in that general comment, so nothing lands back in a thread.
 3. On GitLab, CodeRabbit's "Action performed" reply turns that general comment into a thread of its own, which is open. It's your thread, not a CodeRabbit finding, so resolve it by hand (the gate leaves it alone).
 4. Wait for its answer before concluding anything: on GitLab it took 11 minutes (MR !2114, 2026-11-20). Allow ~15 min, never post a second request (it answers each one), and report the threads as pending rather than ignored. Once it answers, poll the threads for ~1 min to confirm none reopened.
 
