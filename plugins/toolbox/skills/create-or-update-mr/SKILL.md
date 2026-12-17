@@ -173,8 +173,8 @@ the ticket asks for that the body never mentions, or proves with output older th
 1. **Read the ticket.** Fetch it from the tracker the key belongs to (Linear MCP `get_issue`,
    `gh issue view`, `glab issue view`), or use the text the user pasted. Find its verification:
    a section titled Verification, Acceptance criteria, How to verify, Test plan or Definition of
-   done, or a fenced `proof` block. No ticket, or no such section → write `No verification
-   section in <KEY>` under Proof and move on.
+   done, or a fenced `proof` block. No ticket → write `No linked ticket` under Proof and move
+   on. A ticket with no such section → write `No verification section in <KEY>` and move on.
 2. **List every check it names**, one per line, in the ticket's own words. Nothing merged, nothing
    skipped because it looks obvious.
 3. **Give each check one status:**
