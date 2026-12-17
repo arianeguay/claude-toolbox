@@ -16,6 +16,7 @@ Generate or update a professional PR/MR title + description from the branch diff
 2. **Check for an existing PR/MR** — fetch its current title + description
 3. Analyze the diff (intent, decisions, risks, UI?)
 3.5. **If UI changed:** capture real screenshots via Chrome DevTools MCP (clips via `playwright-cli` for interactions), upload, embed
+3.6. **Map the ticket's verification to proof**, one line per check
 4. Generate or update title + description, **preserving existing content**
 5. Present to the user for approval
 6. Push (create or update)
@@ -164,6 +165,36 @@ Without a filename, `video-start` writes `.playwright-cli/video-<timestamp>.webm
 
 ---
 
+## Step 3.6: Map the ticket's verification to proof
+
+A reviewer reads the ticket next to the PR. The most common reason a PR comes back is a check
+the ticket asks for that the body never mentions, or proves with output older than the code.
+
+1. **Read the ticket.** Fetch it from the tracker the key belongs to (Linear MCP `get_issue`,
+   `gh issue view`, `glab issue view`), or use the text the user pasted. Find its verification:
+   a section titled Verification, Acceptance criteria, How to verify, Test plan or Definition of
+   done, or a fenced `proof` block. No ticket → write `No linked ticket` under Proof and move
+   on. A ticket with no such section → write `No verification section in <KEY>` and move on.
+2. **List every check it names**, one per line, in the ticket's own words. Nothing merged, nothing
+   skipped because it looks obvious.
+3. **Give each check one status:**
+   - **Ran:** the exact command (or the steps, for a manual check) and its output, from the
+     current head. Output from a run before the last commit that touches what the check covers is
+     stale: rerun it, or the check is not `Ran`.
+   - **After merge:** it can only run once merged or deployed. Name the command and when it runs.
+   - **Left out:** this PR does not do that part. Say where it goes (another PR, a follow-up key).
+4. **A check with no status stops the draft.** Run it if you can now; otherwise ask the user which
+   status it gets. Never drop it from the list.
+5. **The link word follows the list.** Any `After merge` or `Left out` line → the ticket is linked
+   with a non-closing word (`Contributes to <KEY>`, `Part of <KEY>`), never Closes, Fixes or
+   Resolves, in the title or anywhere in the body, since those close the ticket at merge. On an
+   update, check the existing body for a closing word too.
+
+On an update, redo this step when commits landed since the body's proof was written: a line that
+was `Ran` at the old head is stale now.
+
+---
+
 ## Step 4 — Generate or update
 
 **Title:** `<type>(<scope>): <Description>` — Conventional-Commits type, scope = area, imperative, capitalized. Ticket id goes in the body, not the title.
@@ -178,6 +209,8 @@ Without a filename, `video-start` writes `.playwright-cli/video-<timestamp>.webm
 [Optional — only real trade-offs, one line each.]
 ## Risks / Attention
 [Optional — shared code, edge cases, temporary workarounds.]
+## Proof
+[Always present. One line per check from Step 3.6: ✅ Ran (command + output); ⏭ After merge (command, when); ➖ Left out (where it goes).]
 ## Screenshots
 [Always present.]
 
@@ -195,7 +228,7 @@ Without a filename, `video-start` writes `.playwright-cli/video-<timestamp>.webm
 ---
 
 ## Step 5 — Present for validation
-Always show the full title + description and wait for explicit approval (`yes` / `edit first`). For an existing PR/MR, show the old title alongside and what was preserved vs regenerated.
+Always show the full title + description and wait for explicit approval (`yes` / `edit first`). Put any check from Step 3.6 still without a status at the top, as the question to answer first. For an existing PR/MR, show the old title alongside and what was preserved vs regenerated.
 
 ---
 
@@ -236,4 +269,6 @@ After pushing: show the URL; if the screenshots section still has the TODO place
 | CLI not authenticated | STOP — `gh auth login` / `glab auth login` |
 | No commits ahead of base | STOP — nothing to describe |
 | No ticket id and repo uses one | WARN — generate without it, note in output |
+| A ticket check has no Ran / After merge / Left out status | STOP the draft: run it, or ask the user which status it gets |
+| `After merge` or `Left out` line with a closing keyword | Replace the keyword with `Contributes to <KEY>` |
 | create fails | Show error — usually branch not pushed, or a PR/MR already exists (→ update flow) |
