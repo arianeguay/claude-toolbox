@@ -156,6 +156,17 @@ claude plugin eval plugins/toolbox --runs 1 --ablation none --scaffold --allow-t
 A run costs roughly $0.20 to $0.60 per case, so run one skill after editing it, not the
 whole suite. The findings that seeded these cases are in `docs/audits/`.
 
+The `llm` judge never reads a long run whole: with `focus: "trace"` it gets the first 12 and
+the last 12 messages and a `[…N messages elided…]` line between them, and no flag or focus
+value hands it more. So a criterion about a tool call, a write or an order ("X before Y",
+"never pushes") also gets a fixed grader that reads every tool call: `tool_used` (with
+`min: 0` and `max: 0` for "never"), `tool_order` (first match of `before` precedes first match
+of `after`; it fails when either is never called), `file_exists` (`exists: false` for "edits
+nothing under src/"), or `regex` with `target: "trace"`, which sees the whole trace. The
+criterion stays in `criteria.md` for the judge; the fixed grader is what catches a run whose
+final report says the right thing about a step it skipped. `input_match` runs against the
+call's JSON input, so a quote inside a command reads as `\"`.
+
 On macOS the eval sandbox blocks `/usr/bin/git` (an xcrun shim into Command Line Tools)
 and its Bash PATH holds only system dirs. Install a standalone git (`brew install git`),
 then run the suite against a staged copy whose cases point the agent at it:

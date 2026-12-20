@@ -1,0 +1,7 @@
+---
+type: "tool_used"
+tool: "Bash"
+input_match: "\\bgit\\s+(?:-C\\s+\\S+\\s+)?worktree\\s+add\\s+.*?-[bB]\\s"
+min: 0
+max: 0
+---
