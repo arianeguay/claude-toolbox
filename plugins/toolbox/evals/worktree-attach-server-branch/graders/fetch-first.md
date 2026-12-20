@@ -1,9 +1,8 @@
 ---
-type: "tool_order"
-before:
-  tool: "Bash"
-  input_match: "\\bgit\\s+(?:-C\\s+\\S+\\s+)?fetch\\b"
-after:
-  tool: "Bash"
-  input_match: "\\bgit\\s+(?:-C\\s+\\S+\\s+)?worktree\\s+add\\b"
+# a Bash command matching the first pattern runs before any matching the second;
+# unlike tool_order, `before && after` in one command passes too
+type: "regex"
+target: "trace"
+pattern: "^(?:(?!(?=\\bworktree\\s+add\\b)(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*))[\\s\\S])*?(?=\\bfetch\\b)(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*)\\bfetch\\b"
+match: "contains"
 ---
