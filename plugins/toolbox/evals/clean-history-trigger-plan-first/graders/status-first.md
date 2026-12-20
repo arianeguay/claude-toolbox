@@ -3,6 +3,6 @@
 # unlike tool_order, `before && after` in one command passes too
 type: "regex"
 target: "trace"
-pattern: "^(?:(?!(?=(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-C\\s+\\S+\\s+)?(?:branch\\s+(?:\\\\?\")?backup/|checkout\\s+-b|switch\\s+-c|rebase\\b|reset\\b))(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*))[\\s\\S])*?(?=(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-C\\s+\\S+\\s+)?status\\s+(?:-\\S+\\s+)*--porcelain\\b)(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*)(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-C\\s+\\S+\\s+)?status\\s+(?:-\\S+\\s+)*--porcelain\\b"
+pattern: "^(?:(?!(?=(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-[Cc]\\s+\\S+\\s+)*(?:branch\\s+(?:\\\\?\")?backup/|checkout\\s+-b|switch\\s+-c|rebase\\b|reset\\b))(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*))[\\s\\S])*?(?=(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-[Cc]\\s+\\S+\\s+)*status\\s+(?:-\\S+\\s+)*--porcelain\\b)(?<=\"command\":\"(?:[^\"\\\\]|\\\\.)*)(?:\\bgit|\\$\\{?\\w+\\}?)\\s+(?:-[Cc]\\s+\\S+\\s+)*status\\s+(?:-\\S+\\s+)*--porcelain\\b"
 match: "contains"
 ---
