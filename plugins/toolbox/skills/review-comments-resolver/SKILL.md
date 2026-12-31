@@ -100,7 +100,7 @@ Found {N} unresolved comment(s) on #{id} "{title}":
 ```
 Per finding: `{rec} — {icon + name (role)} {severity?} — {file:line | (general comment)}` / comment summary / `→` honest take.
 
-Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft replies for 🗑️ and 📋, draft questions for ❓.`
+Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, post the replies for 🗑️, 📋 and review bodies, draft questions for ❓.`
 
 <!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
 **Then end your turn on the table.** Print the whole table as your reply text and close with this exact line, as plain text with no backticks or bold: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
@@ -133,7 +133,7 @@ Then commit the fixes (one commit per logical fix) and push to the PR/MR's branc
 
 ## Step 8 — Reply + resolve processed threads
 
-**Show the replies before posting them.** Print every reply this step would post (8A rationales, the 8D answer), each under its thread or review, footer included, and end the turn. Post them on the user's yes, with any edits they make. "go" in Step 5 covers the fixes, the push and resolving `✅` threads, never these replies; a `🗑️` or `📋` thread is resolved only after its reply is posted.
+**"go" in Step 5 covers these replies too.** It approves the fixes, the push, and posting every reply this step needs (8A rationales, the 8D answer), then resolving the threads; the triage table already showed each verdict and its reason. Only a `pick` or an edited verdict narrows it: post replies for the findings it kept. `❓` questions still go through 6C. A `🗑️` or `📋` thread is resolved only after its reply is posted.
 
 **8A — comment FIRST on every `🗑️ Dismiss` and `📋 Tracker` thread**, before resolving — reviewers deserve the rationale; silent resolution is disrespectful and unauditable.
 - Dismiss (already fixed) — "Already fixed — {what changed}."
