@@ -109,7 +109,7 @@ Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, post the 
 
 ## Step 6 — Execute
 
-**Read the PR/MR's live state before the first claim.** An approved PR/MR can merge while the user reads the table: merged or closed → stop, claim nothing, fix nothing, and report it, naming the fixes as a follow-up on a new branch. Step 7's push check would catch it only after the fixes, and any proof run for them, were spent (claude-toolbox#123, 2026-12-31).
+**Read the PR/MR's live state before the first claim** *(see provider file)*. An approved PR/MR can merge while the user reads the table: merged or closed → stop, claim nothing, fix nothing, and report it, naming the fixes as a follow-up on a new branch. Step 7's push check would catch it only after the fixes, and any proof run for them, were spent (claude-toolbox#123, 2026-12-31).
 
 **Fetch the PR/MR's branch before the first fix.** Compare its remote head to the SHA Step 3 recorded: a bot that repairs rejected PRs, or another session, can push while the user reads the table. A head that moved → read the new commits (`git log -p <recorded>..<new head>`), bring the local branch up to them, and make the new head the recorded one. A finding they already fix becomes `🗑️ Dismiss` (already fixed), so Step 8 still replies to it and resolves it; fix the others on top.
 

@@ -18,6 +18,11 @@ glab mr view "$MR" -F json   # iid, title, web_url
 RECORDED_HEAD=$(glab mr view "$MR" -F json | jq -r .sha)
 ```
 
+## Read the live state (Step 6)
+```bash
+glab mr view "$MR" -F json | jq -r '.state + " " + (.merged_at // "")'   # opened, merged or closed
+```
+
 ## List comments
 ```bash
 # Threads (ids to reply to and resolve): explicit page loop, never --paginate,
