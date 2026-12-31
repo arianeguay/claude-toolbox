@@ -100,7 +100,7 @@ Found {N} unresolved comment(s) on #{id} "{title}":
 ```
 Per finding: `{rec} — {icon + name (role)} {severity?} — {file:line | (general comment)}` / comment summary / `→` honest take.
 
-Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, draft replies for 🗑️ and 📋, draft questions for ❓.`
+Summary + `Default if you say "go": fix ✅, file 📋 in the tracker, post the replies to bots for 🗑️, 📋 and review bodies, draft replies to humans and questions for ❓.`
 
 <!-- compense: claude-opus-5-5 — moved the list into the AskUserQuestion dialog, or never showed it (2026-12) -->
 **Then end your turn on the table.** Print the whole table as your reply text and close with this exact line, as plain text with no backticks or bold: `go · fix all · pick <numbers> · skip all`. Don't call `AskUserQuestion` here, and don't move the table or any finding into a question: some surfaces show only the question dialog, so the list either gets crammed into the question or never reaches the user. Nothing runs until the user answers.
@@ -133,7 +133,7 @@ Then commit the fixes (one commit per logical fix) and push to the PR/MR's branc
 
 ## Step 8 — Reply + resolve processed threads
 
-**Show the replies before posting them.** Print every reply this step would post (8A rationales, the 8D answer), each under its thread or review, footer included, and end the turn. Post them on the user's yes, with any edits they make. "go" in Step 5 covers the fixes, the push and resolving `✅` threads, never these replies; a `🗑️` or `📋` thread is resolved only after its reply is posted.
+**"go" in Step 5 covers the replies to bots.** It approves the fixes, the push, and posting every reply this step addresses to a bot reviewer (CodeRabbit, Bugbot, a repo's own `[bot]` reviewer): 8A rationales and the 8D answer, then resolving those threads. The triage table already showed each verdict and its reason; a finding Step 6 turned into "already fixed" is covered too, since its reply only names the commit. **A reply to a human still shows first:** print each one under its thread, footer included, end the turn, and post it on the user's yes with their edits. Only a `pick` or an edited verdict narrows "go". `❓` questions still go through 6C. A `🗑️` or `📋` thread is resolved only after its reply is posted.
 
 **8A — comment FIRST on every `🗑️ Dismiss` and `📋 Tracker` thread**, before resolving — reviewers deserve the rationale; silent resolution is disrespectful and unauditable.
 - Dismiss (already fixed) — "Already fixed — {what changed}."
@@ -156,7 +156,7 @@ Then commit the fixes (one commit per logical fix) and push to the PR/MR's branc
 <sub>🤖 Triaged with <code>/review-comments-resolver</code></sub>
 ```
 
-The note is authored by whoever owns the host token — normally the human running this skill, since they approved each reply's text before it posted. That authorship is correct and worth keeping: the *decision* is theirs. The footer supplies the other half a reviewer needs — that the prose was machine-drafted — so nobody has to guess whether a dismissal was considered or auto-generated. Don't drop it to save a line, and don't reword it per reply; a fixed string is what makes it skimmable and greppable across an MR.
+The note is authored by whoever owns the host token — normally the human running this skill, since they approved each verdict and its reason in the triage table, and read every reply to a human before it posted. That authorship is correct and worth keeping: the *decision* is theirs. The footer supplies the other half a reviewer needs — that the prose was machine-drafted — so nobody has to guess whether a dismissal was considered or auto-generated. Don't drop it to save a line, and don't reword it per reply; a fixed string is what makes it skimmable and greppable across an MR.
 
 Do **not** substitute a bot identity for the footer unless the user explicitly asks. Posting as a separate bot account (a GitLab group/project access token, a GitHub App) moves authorship off the person who approved each call, which reads as "a bot decided this" and is less true. If the user does want that, it is a token swap, not a skill change: scope the alternate token to the reply/resolve calls only (`GITLAB_TOKEN=$BOT_TOKEN glab api …`) so PR/MR creation stays under their own identity, and keep the secret out of committed config — a keychain entry read at call time, never `settings.json` env.
 
