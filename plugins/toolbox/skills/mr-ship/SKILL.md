@@ -142,6 +142,9 @@ python3 "$SKILL_DIR/scripts/check_proof.py" --body /tmp/pr-body.md \
   --title "$(gh pr view "$BRANCH" --json title -q .title)" --repo .
 ```
 
+Pass `--git <path>` when the git to use is not the one on `PATH`. No PR/MR reachable from here
+(no CLI, no network) → run it on the body the user points to, never skip it.
+
 It fails, one `FAIL line N: ...` per fault, when the body has no `## Proof` section, a `Ran`
 line names no commit or names one older than a later commit that changes files, an `After
 merge` or `Left out` line shares the PR with a closing word for the same ticket, or an image
