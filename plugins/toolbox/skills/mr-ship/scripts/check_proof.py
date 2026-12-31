@@ -20,12 +20,14 @@ STATUS = re.compile(r"^\s*(?:[-*+]|\d+\.)?\s*(?:[^\w\s`]+\s*)?\**\s*(Ran|After m
 SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
 KEY = re.compile(r"\b[A-Z][A-Z0-9]+-\d+\b|(?<![\w&/])#\d+\b")  # ABC-123, or #12 on GitHub and GitLab
 CLOSING = re.compile(r"\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\b[:\s]+(?:\[)?([A-Z][A-Z0-9]+-\d+|#\d+\b)", re.I)
-MEDIA_EXT = r"\.(?:png|jpe?g|gif|webp|svg|mp4|webm|mov)(?:[?#]\S*)?"
+URL_CHAR = r"[^\s<>()\"'\]]"
+# The extension must end the path: not the `.mov` of www.movies.com, nor logo.svg/edit or a.png.html.
+MEDIA_EXT = r"\.(?:png|jpe?g|gif|webp|svg|mp4|webm|mov)(?:[?#]" + URL_CHAR + r"*|(?![\w/%-]|\.\w))"
 LINKS = [
     re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)"),
     re.compile(r"<(?:img|video|source)\b[^>]*\bsrc=[\"']([^\"']+)", re.I),
     re.compile(r"(?<!!)\[[^\]]*\]\(\s*<?([^)\s>]+" + MEDIA_EXT + r")", re.I),
-    re.compile(r"https?://[^\s<>()\"'\]]+" + MEDIA_EXT.replace(r"\S*", r"[^\s<>()\"'\]]*"), re.I),
+    re.compile(r"https?://" + URL_CHAR + "+" + MEDIA_EXT, re.I),
     re.compile(r"https://github\.com/user-attachments/[\w./-]*\w"),  # no file extension
 ]
 CODE_SPAN = re.compile(r"(`+).+?\1")
@@ -113,7 +115,7 @@ def check(body, title, repo, gitbin):
             if err:
                 errors.append(err)
         elif m:
-            partial.append((n, line.strip(), line_keys(line) or heading_keys))
+            partial.append((n, line.strip(), line_keys(line), heading_keys))
         for url in links(line):
             if not url.startswith(("http://", "https://")):
                 notes.append(f"line {n}: relative link not checked: {url}")
@@ -124,7 +126,11 @@ def check(body, title, repo, gitbin):
     closers = [("title", 0, title, k.upper()) for k in CLOSING.findall(title or "")]
     for i, line in outside_fences(lines, 0, len(lines)):
         closers += [("body", i + 1, line.strip(), k.upper()) for k in CLOSING.findall(line)]
-    for n, text, keys in partial:
+    # When the closing words only name ABC-123 keys, a #12 is a PR number, not a ticket.
+    numbered = any(key.startswith("#") for *_, key in closers)
+    for n, text, own, inherited in partial:
+        own, inherited = ([k for k in ks if numbered or not k.startswith("#")] for ks in (own, inherited))
+        keys = own or inherited
         for where, cn, ctext, key in closers:
             if not keys or key in keys:
                 at = "title" if where == "title" else f"line {cn}"

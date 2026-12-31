@@ -133,6 +133,25 @@ class CheckProof(unittest.TestCase):
         r = self.run_check("Closes #12\n\n## Proof\n- ➖ Left out: #13 docs, in #14\n")
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_pr_number_does_not_scope_the_line_beside_a_letter_key(self):
+        r = self.run_check("Resolves PER-1\n\n## Proof\n- ⏭ After merge: rerun on #124, Friday\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("line 1 closes PER-1", r.stdout)
+
+    def test_pr_number_falls_back_to_heading_key(self):
+        r = self.run_check("Resolves PER-1\n\n## Proof\n### PER-2\n- ⏭ After merge: rerun on #124, Friday\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_extension_inside_a_url_is_not_a_media_link(self):
+        for url in ("https://www.movies.com", "https://host/logo.svg/edit", "https://host/a.png.html"):
+            for line in (f"See {url}.", f"[site]({url})"):
+                self.assertEqual(list(check_proof.links(line)), [], line)
+
+    def test_media_url_keeps_its_query(self):
+        url = "https://host/run.webm?t=1"
+        for line in (f"Clip: {url}", f"[clip]({url})", f"See ({url})"):
+            self.assertEqual(list(check_proof.links(line)), [url], line)
+
     def test_dead_bare_clip_url_fails_once(self):
         r = self.run_check(f"## Proof\nClip: {self.url}/gone.webm.\n")
         self.assertEqual(r.returncode, 1)
