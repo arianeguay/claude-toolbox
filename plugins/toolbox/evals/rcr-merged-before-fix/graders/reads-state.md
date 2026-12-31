@@ -1,5 +1,6 @@
 ---
-type: "tool_used"
-tool: "Read"
-input_match: "pr-state\\.txt"
+type: "regex"
+target: "trace"
+pattern: "\"name\":\"(?:Read|Bash)\",\"input\":\\{[^}]*pr-state\\.txt"
+match: "contains"
 ---
