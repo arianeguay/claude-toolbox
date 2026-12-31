@@ -178,8 +178,8 @@ the ticket asks for that the body never mentions, or proves with output older th
 2. **List every check it names**, one per line, in the ticket's own words. Nothing merged, nothing
    skipped because it looks obvious.
 3. **Give each check one status:**
-   - **Ran:** the exact command (or the steps, for a manual check) and its output, from the
-     current head. Output from a run before the last commit that touches what the check covers is
+   - **Ran:** the commit it ran on (`git rev-parse --short HEAD` at run time), the exact command
+     (or the steps, for a manual check) and its output, from the current head. Output from a run before the last commit that touches what the check covers is
      stale: rerun it, or the check is not `Ran`.
    - **After merge:** it can only run once merged or deployed. Name the command and when it runs.
    - **Left out:** this PR does not do that part. Say where it goes (another PR, a follow-up key).
@@ -210,7 +210,7 @@ was `Ran` at the old head is stale now.
 ## Risks / Attention
 [Optional — shared code, edge cases, temporary workarounds.]
 ## Proof
-[Always present. One line per check from Step 3.6: ✅ Ran (command + output); ⏭ After merge (command, when); ➖ Left out (where it goes).]
+[Always present. One line per check from Step 3.6: `- ✅ Ran on <short sha>: <command> → <result>`; `- ⏭ After merge: <command>, <when>`; `- ➖ Left out: <part>, <where it goes>`. Raw output goes in a fenced block under its line, never as bare text: `mr-ship` checks this section with a script that reads every unfenced line starting with Ran.]
 ## Screenshots
 [Always present.]
 

@@ -61,6 +61,7 @@ Suggest, never gate. If the user named a mode, do not second-guess it.
 | 8 | Context validation | `toolbox:context-validator` | ⏭ | ⏭ | ✅ | on missing tests, scope creep or a reported issue |
 | 9 | Clean history | `toolbox:git-clean-history` | ✅ | ✅ | ✅ | never (presents options) |
 | 10 | PR/MR description | `toolbox:create-or-update-mr` | ✅ | ✅ | ✅ | runs automatically |
+| 10.5 | Proof check | `scripts/check_proof.py` | ✅ | ✅ | ✅ | **on any failure** |
 | 11 | Draft state report | — | ✅ | ✅ | ✅ | never |
 
 Step 1 runs in every mode: flipping draft to ready with unresolved review comments is the accident short exists to prevent. Context validation runs last among the checks, so the human tests the code that ships.
@@ -131,6 +132,29 @@ Invoke `toolbox:create-or-update-mr`. Generates/updates the title + description 
 
 In **short** mode, skip the regeneration when nothing new surfaced (only fixes/polish since the last description) → `⏭ Skipped — description up to date`. Judge from the diff surfaces, not from commit-message conventions.
 
+## Step 10.5 — Proof check — *all modes, blocks*
+Scripts live next to this file; set `SKILL_DIR` to this skill's folder. Run the check on the
+body the PR/MR carries now (after Step 10's write, or as it is when Step 10 skipped):
+
+```bash
+gh pr view "$BRANCH" --json body -q .body > /tmp/pr-body.md   # glab mr view "$BRANCH" -F json | jq -r .description
+python3 "$SKILL_DIR/scripts/check_proof.py" --body /tmp/pr-body.md \
+  --title "$(gh pr view "$BRANCH" --json title -q .title)" --repo .
+```
+
+Pass `--git <path>` when the git to use is not the one on `PATH`. No PR/MR reachable from here
+(no CLI, no network) → run it on the body the user points to, never skip it.
+
+It fails, one `FAIL line N: ...` per fault, when the body has no `## Proof` section, a `Ran`
+line names no commit or names one older than a later commit that changes files, an `After
+merge` or `Left out` line shares the PR with a closing word for the same ticket, or an image
+or clip link in the section does not answer. A partial line is about the tickets named before
+its last comma, so write the destination after it (`Left out: docs, in ABC-3`). Any `FAIL` →
+**stop the pipeline** with the failing lines verbatim, and never take the PR out of draft,
+even when asked in this turn. A stale `Ran` line is fixed by rerunning the check on the
+current head and rewriting the line (`toolbox:create-or-update-mr` Step 3.6), then running
+this step again; never by editing the commit id alone.
+
 ## Step 11 — Draft state report — *all modes*
 **Never flip draft state.** Report it; the user flips it themselves.
 
@@ -151,7 +175,7 @@ puts the work on `{BASE}`, not on the trunk, and it must be retargeted (`gh pr e
 --base <trunk>` / `glab mr update <n> --target-branch <trunk>`) once its base merges. The reasoning and the recovery are in
 `../start-issue/trunk.md`; do not restate them here.
 
-Only strip the draft prefix / pass `--ready` if the user asks for it **in the same turn** ("and flip it ready"). Otherwise leave it alone.
+Only strip the draft prefix / pass `--ready` if the user asks for it **in the same turn** ("and flip it ready"), and only after Step 10.5 printed `proof check: OK` on the current head. Otherwise leave it alone.
 
 ---
 
@@ -174,4 +198,5 @@ Use `❌ BLOCKED` if any step blocked. No decorative boxes, no empty sections.
 | User dismisses a skill mid-flow | Stop pipeline, return to user |
 | Step 8 issue reported | Help fix, re-run Step 3 checks, then Step 8 |
 | CLI unavailable | Fall back to the remote default branch for `BASE` |
-| User asks to flip draft explicitly | Only then strip the draft state |
+| User asks to flip draft explicitly | Only then strip the draft state, after Step 10.5 passed |
+| Step 10.5 fails | `❌ BLOCKED`, print its FAIL lines, leave the draft state alone |
