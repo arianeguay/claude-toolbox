@@ -18,6 +18,11 @@ gh pr view "$PR" --json number,title,url,isDraft
 RECORDED_HEAD=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
 ```
 
+## Read the live state (Step 6)
+```bash
+gh pr view "$PR" --json state,mergedAt -q '.state + " " + (.mergedAt // "")'   # OPEN, MERGED or CLOSED
+```
+
 ## List comments
 ```bash
 # Inline review comments (REST) — file/line/body/author/in_reply_to_id
