@@ -18,14 +18,17 @@ import argparse, re, subprocess, sys, urllib.request
 
 STATUS = re.compile(r"^\s*(?:[-*+]|\d+\.)?\s*(?:[^\w\s`]+\s*)?\**\s*(Ran|After merge|Left out)\b")
 SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
-KEY = re.compile(r"\b[A-Z][A-Z0-9]+-\d+\b")
-CLOSING = re.compile(r"\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\b[:\s]+(?:\[)?([A-Z][A-Z0-9]+-\d+)", re.I)
+KEY = re.compile(r"\b[A-Z][A-Z0-9]+-\d+\b|(?<![\w&/])#\d+\b")  # ABC-123, or #12 on GitHub and GitLab
+CLOSING = re.compile(r"\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\b[:\s]+(?:\[)?([A-Z][A-Z0-9]+-\d+|#\d+\b)", re.I)
 MEDIA_EXT = r"\.(?:png|jpe?g|gif|webp|svg|mp4|webm|mov)(?:[?#]\S*)?"
 LINKS = [
     re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)"),
     re.compile(r"<(?:img|video|source)\b[^>]*\bsrc=[\"']([^\"']+)", re.I),
     re.compile(r"(?<!!)\[[^\]]*\]\(\s*<?([^)\s>]+" + MEDIA_EXT + r")", re.I),
+    re.compile(r"https?://[^\s<>()\"'\]]+" + MEDIA_EXT.replace(r"\S*", r"[^\s<>()\"'\]]*"), re.I),
+    re.compile(r"https://github\.com/user-attachments/[\w./-]*\w"),  # no file extension
 ]
+CODE_SPAN = re.compile(r"(`+).+?\1")
 
 
 def proof_section(lines):
@@ -66,6 +69,17 @@ def check_ran(n, line, repo, gitbin):
     return None
 
 
+def links(line):
+    """Image and clip URLs of the line, each once; a URL inside a code span is not a link."""
+    text = CODE_SPAN.sub("", line)
+    return dict.fromkeys(url for rx in LINKS for url in rx.findall(text))
+
+
+def line_keys(line):
+    """Tickets a partial line is about. What follows its last comma is where or when, not what."""
+    return KEY.findall(line.rpartition(",")[0] or line)
+
+
 def answers(url):
     for method in ("HEAD", "GET"):
         req = urllib.request.Request(url, method=method, headers={"User-Agent": "check-proof", "Range": "bytes=0-0"})
@@ -91,7 +105,7 @@ def check(body, title, repo, gitbin):
     heading_keys = []
     for i, line in outside_fences(lines, start + 1, end):
         n = i + 1
-        if line.lstrip().startswith("#"):
+        if re.match(r"\s*#+\s", line):
             heading_keys = KEY.findall(line)
         m = STATUS.match(line)
         if m and m.group(1) == "Ran":
@@ -99,15 +113,14 @@ def check(body, title, repo, gitbin):
             if err:
                 errors.append(err)
         elif m:
-            partial.append((n, line.strip(), KEY.findall(line) or heading_keys))
-        for rx in LINKS:
-            for url in rx.findall(line):
-                if not url.startswith(("http://", "https://")):
-                    notes.append(f"line {n}: relative link not checked: {url}")
-                    continue
-                ok, why = answers(url)
-                if not ok:
-                    errors.append(f"line {n}: link does not answer ({why}): {url}")
+            partial.append((n, line.strip(), line_keys(line) or heading_keys))
+        for url in links(line):
+            if not url.startswith(("http://", "https://")):
+                notes.append(f"line {n}: relative link not checked: {url}")
+                continue
+            ok, why = answers(url)
+            if not ok:
+                errors.append(f"line {n}: link does not answer ({why}): {url}")
     closers = [("title", 0, title, k.upper()) for k in CLOSING.findall(title or "")]
     for i, line in outside_fences(lines, 0, len(lines)):
         closers += [("body", i + 1, line.strip(), k.upper()) for k in CLOSING.findall(line)]

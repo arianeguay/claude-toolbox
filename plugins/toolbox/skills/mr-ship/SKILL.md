@@ -148,11 +148,12 @@ Pass `--git <path>` when the git to use is not the one on `PATH`. No PR/MR reach
 It fails, one `FAIL line N: ...` per fault, when the body has no `## Proof` section, a `Ran`
 line names no commit or names one older than a later commit that changes files, an `After
 merge` or `Left out` line shares the PR with a closing word for the same ticket, or an image
-or clip link in the section does not answer. Any `FAIL` → **stop the pipeline** with the
-failing lines verbatim, and never take the PR out of draft, even when asked in this turn. A
-stale `Ran` line is fixed by rerunning the check on the current head and rewriting the line
-(`toolbox:create-or-update-mr` Step 3.6), then running this step again; never by editing the
-commit id alone.
+or clip link in the section does not answer. A partial line is about the tickets named before
+its last comma, so write the destination after it (`Left out: docs, in ABC-3`). Any `FAIL` →
+**stop the pipeline** with the failing lines verbatim, and never take the PR out of draft,
+even when asked in this turn. A stale `Ran` line is fixed by rerunning the check on the
+current head and rewriting the line (`toolbox:create-or-update-mr` Step 3.6), then running
+this step again; never by editing the commit id alone.
 
 ## Step 11 — Draft state report — *all modes*
 **Never flip draft state.** Report it; the user flips it themselves.

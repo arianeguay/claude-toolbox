@@ -3,6 +3,8 @@ import http.server, os, subprocess, sys, tempfile, threading, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "check_proof.py")
+sys.path.insert(0, HERE)
+import check_proof  # noqa: E402
 
 
 def sh(repo, *args):
@@ -112,6 +114,43 @@ class CheckProof(unittest.TestCase):
                 f"- ✅ Ran on `{self.head}`: `make test` → ok\n- ➖ Left out: PER-2 docs, in PER-3\n")
         r = self.run_check(body)
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_left_out_destination_key_does_not_scope_the_line(self):
+        r = self.run_check("Resolves PER-1\n\n## Proof\n- ➖ Left out: docs, in PER-3\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("line 1 closes PER-1", r.stdout)
+
+    def test_left_out_destination_falls_back_to_heading_key(self):
+        r = self.run_check("Resolves PER-1\n\n## Proof\n### PER-2\n- ➖ Left out: docs, in PER-3\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_after_merge_with_issue_number_closed_fails(self):
+        r = self.run_check("Closes #12\n\n## Proof\n- ⏭ After merge: run the nightly job, Friday\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("line 1 closes #12", r.stdout)
+
+    def test_left_out_for_another_issue_number_passes(self):
+        r = self.run_check("Closes #12\n\n## Proof\n- ➖ Left out: #13 docs, in #14\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_dead_bare_clip_url_fails_once(self):
+        r = self.run_check(f"## Proof\nClip: {self.url}/gone.webm.\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(f"line 2: link does not answer (404): {self.url}/gone.webm\n", r.stdout)
+        self.assertIn("1 failure(s)", r.stdout)
+
+    def test_dead_markdown_clip_is_reported_once(self):
+        r = self.run_check(f"## Proof\n[clip]({self.url}/gone.webm)\n")
+        self.assertIn("1 failure(s)", r.stdout)
+
+    def test_url_in_code_span_is_not_probed(self):
+        r = self.run_check(f"## Proof\n- ✅ Ran on `{self.head}`: `curl {self.url}/gone.png` → 404\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_extensionless_github_attachment_is_a_link(self):
+        url = "https://github.com/user-attachments/assets/0a1b-2c"
+        for line in (f"Clip: {url}.", f"[clip]({url})", f"![shot]({url})"):
+            self.assertEqual(list(check_proof.links(line)), [url])
 
     def test_dead_image_link_fails(self):
         body = f"## Proof\n- ✅ Ran on `{self.head}`: `make test` → ok\n![shot]({self.url}/gone.png)\n"
