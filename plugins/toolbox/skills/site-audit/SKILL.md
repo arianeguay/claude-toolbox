@@ -4,7 +4,7 @@ description: Audit a live website from its URL - performance (Lighthouse mobile 
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-14"
+  toolbox-tested-on: "pending"
 ---
 
 # Site Audit
@@ -114,7 +114,7 @@ Ask once whether the user has a Search Console property for the site. Yes → op
 Read, in this order:
 
 - **Property:** a domain property, or a URL-prefix property matching the canonical host from Step 3. A prefix property on the wrong host (`www`, `http`) reports on pages nobody serves.
-- **Pages report (Indexing → Pages):** the indexed count against the sitemap's `<loc>` count and the Step 1 page list. Open each "not indexed" reason and read its examples. Assets (fonts, favicons, images), the `http://` and `www` variants Step 3 redirects, and old hashed files answering 404 are expected: count them, report nothing. A real page in any reason is a finding.
+- **Pages report (Indexing → Pages):** the indexed count against the sitemap's `<loc>` count and the Step 1 page list. Open each "not indexed" reason and read its examples. Assets (fonts, favicons, images), the `http://` and `www` variants Step 3 redirects, old hashed files answering 404, pages kept out on purpose (a `noindex` on a thank-you, login or internal search page) and parameter URLs whose canonical names the clean page are expected: count them, report nothing. A page meant to be indexed (in the sitemap, or in the Step 1 page list with no deliberate `noindex`) under any reason is a finding.
 - **URL Inspection:** every Step 1 page missing from the indexed examples, each locale variant included. "URL is unknown to Google" with "No referring sitemap detected" points to a sitemap gap; "Alternate page with proper canonical" on a locale variant points to a canonical that names the other locale. Type the URL into the inspect bar at the top: a deep link to the inspection page answers Google's 404.
 - **Sitemaps:** the last read date and the discovered count. A last read weeks or months old, or a discovered count under the sitemap's `<loc>` count, is a finding.
 - **Performance, last 3 months:** clicks, impressions, average position, top queries, and pages per locale when the table allows it. Report the numbers; a 0 is a fact, not a finding.
