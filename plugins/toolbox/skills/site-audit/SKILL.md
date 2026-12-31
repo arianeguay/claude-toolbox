@@ -1,15 +1,15 @@
 ---
 name: site-audit
-description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), accessibility beyond the score (keyboard, contrast in every state, reduced motion, semantics, reflow), UI consistency (type scale, spacing, alignment, components across pages and widths), and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
+description: Audit a live website from its URL - performance (Lighthouse mobile and desktop, Core Web Vitals, page weight), HTTP (redirects, 404, caching, compression, security headers), SEO per page and per locale (titles, descriptions, canonical, hreflang, Open Graph, JSON-LD, robots.txt, sitemap), Google indexing (Search Console, read-only), accessibility beyond the score (keyboard, contrast in every state, reduced motion, semantics, reflow), UI consistency (type scale, spacing, alignment, components across pages and widths), and a 5-second content check at phone width. Reports Good / Bad / Ugly / What's next with the measured evidence, traces findings to source files when the repo is at hand, and proposes the few issues worth filing. Use when the user says "audit this site", "audit my website", "/site-audit <url>", "audite le site", "check my site's SEO", "why is my Lighthouse score low", "is my site fast". Do NOT use to check one UI change in a browser (that's `browser-test`) or to audit a diff (that's `mr-ship`).
 user-invocable: true
 metadata:
   toolbox-tested-with: "claude-opus-5-5"
-  toolbox-tested-on: "2026-12-14"
+  toolbox-tested-on: "pending"
 ---
 
 # Site Audit
 
-Audit a live site from its URL and report what the measurements show. **Discover pages → Lighthouse → HTTP → SEO per locale → accessibility → UI consistency → content → report → issues to file.**
+Audit a live site from its URL and report what the measurements show. **Discover pages → Lighthouse → HTTP → SEO per locale → Search Console → accessibility → UI consistency → content → report → issues to file.**
 
 Every finding carries its evidence: a measured value, the URL, the header. No finding from feel.
 
@@ -102,6 +102,25 @@ Pass every page from Step 1, locales together. Check:
 - **One `<h1>`** per page.
 - **Open Graph and Twitter:** `og:image` and `twitter:card` present; `og:image` page-specific where the page has its own subject.
 - **JSON-LD:** present and parseable (`INVALID JSON` is a finding), with a type that fits (`Person`, `Organization`, `Article`, `Product`).
+
+## Step 4b: What Google indexed (Search Console, read-only)
+
+Steps 3 and 4 measure what the site serves; only Search Console says what Google did with it. In a real audit every SEO check passed while a French page was unknown to Google, the sitemap had been read once in six months, and the "crawled, not indexed" list was only font files.
+
+Ask once whether the user has a Search Console property for the site. Yes → open it in a browser where they are already signed in (`https://search.google.com/search-console`); never sign in for them, and never use a password. No property or no access → Step 4b goes under Not checked.
+
+**Read only.** Requesting indexing, submitting or removing a sitemap, validating a fix and changing settings are submissions on the user's account: list them as What's next, and do them only on the user's explicit yes, at the time.
+
+Read, in this order:
+
+- **Property:** a domain property, or a URL-prefix property matching the canonical host from Step 3. A prefix property on the wrong host (`www`, `http`) reports on pages nobody serves.
+- **Pages report (Indexing → Pages):** the indexed count against the sitemap's `<loc>` count and the Step 1 page list. Open each "not indexed" reason and read its examples. Assets (fonts, favicons, images), the `http://` and `www` variants Step 3 redirects, old hashed files answering 404, pages kept out on purpose (a `noindex` on a thank-you, login or internal search page) and parameter URLs whose canonical names the clean page are expected: count them, report nothing. A page meant to be indexed (in the sitemap, or in the Step 1 page list with no deliberate `noindex`) under any reason is a finding.
+- **URL Inspection:** every Step 1 page missing from the indexed examples, each locale variant included. "URL is unknown to Google" with "No referring sitemap detected" points to a sitemap gap; "Alternate page with proper canonical" on a locale variant points to a canonical that names the other locale. Type the URL into the inspect bar at the top: a deep link to the inspection page answers Google's 404.
+- **Sitemaps:** the last read date and the discovered count. A last read weeks or months old, or a discovered count under the sitemap's `<loc>` count, is a finding.
+- **Performance, last 3 months:** clicks, impressions, average position, top queries, and pages per locale when the table allows it. Report the numbers; a 0 is a fact, not a finding.
+- **Core Web Vitals:** field data per form factor, or "not enough data". Field data beats the Step 2 lab run when they disagree.
+
+Each finding names the report, the reason or state as Search Console words it, and the URL: `(Search Console, URL Inspection, /fr/about: "URL is unknown to Google", no referring sitemap)`.
 
 ## Step 5: Accessibility beyond the score
 
@@ -224,7 +243,7 @@ Use this format exactly. One finding per line, each with its evidence. Bad and U
 - <better practice or simplification, its gain, its source> (serve hero as AVIF via the image component: about 1 MB less on mobile, web.dev/articles/serve-images-avif)
 
 ### Not checked
-- <step skipped and why> (Step 5c reduced motion: the browser tool cannot emulate media)
+- <step skipped and why> (Step 5c reduced motion: the browser tool cannot emulate media; Step 4b: no Search Console property)
 ```
 
 ## Step 10: Issues worth filing
@@ -240,3 +259,4 @@ End with the 1 to 5 findings worth an issue: Bad first, then Ugly with a real tr
 - A Lighthouse accessibility 100 is never reported as "accessible": without Step 5 in a browser, accessibility goes under Not checked.
 - Compare every locale variant; a single-page check misses the worst SEO bugs.
 - File nothing before the user approves.
+- Search Console is read-only: request no indexing, submit no sitemap and change no setting without the user's yes at that moment.
