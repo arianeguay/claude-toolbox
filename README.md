@@ -164,8 +164,11 @@ value hands it more. So a criterion about a tool call, a write or an order ("X b
 of `after`; it fails when either is never called), `file_exists` (`exists: false` for "edits
 nothing under src/"), or `regex` with `target: "trace"`, which sees the whole trace. The
 criterion stays in `criteria.md` for the judge; the fixed grader is what catches a run whose
-final report says the right thing about a step it skipped. `input_match` runs against the
-call's JSON input, so a quote inside a command reads as `\"`.
+final report says the right thing about a step it skipped. When the judge fails good runs
+because the step it must confirm was elided, the fixed grader replaces the criterion instead,
+and `focus: "last_message"` keeps the judge on what the reply says
+(`rcr-claimed-review-left-alone`). `input_match` runs against the call's JSON input, so a
+quote inside a command reads as `\"`.
 
 On macOS the eval sandbox blocks `/usr/bin/git` (an xcrun shim into Command Line Tools)
 and its Bash PATH holds only system dirs. Install a standalone git (`brew install git`),
