@@ -259,7 +259,7 @@ FILE THESE (1)
 CAPTURE: run /toolbox:issues-candidate (1 unfiled: the qa_coverage blind spot)
 Skipped 6 things that don't need you.
 
-Next: `make test` (about 30s), then merge.
+Next: `make test` (about 30s).
 ```
 
 ---
